@@ -38,7 +38,9 @@ test.describe('Core Member Flip Cards & Detail Modal', () => {
     await expect(modalPosterImg).toHaveAttribute('alt', 'Austin Joshua M official poster');
 
     // Verify details in modal
-    await expect(dialog.locator('h3')).toHaveText('Austin Joshua M');
+    await expect(
+      dialog.getByRole('heading', { name: 'Austin Joshua M', level: 3 })
+    ).toBeVisible();
     await expect(dialog).toContainText('President');
     await expect(dialog).toContainText('Role Responsibilities');
 
@@ -81,7 +83,9 @@ test.describe('Core Member Flip Cards & Detail Modal', () => {
     const modalPosterImg = dialog.locator('img[src="/team/posters/sabari-naathan-d.webp"]');
     await expect(modalPosterImg).toBeVisible();
     await expect(modalPosterImg).toHaveAttribute('alt', 'Sabari Naathan D official poster');
-    await expect(dialog.locator('h3')).toHaveText('Sabari Naathan D');
+    await expect(
+      dialog.getByRole('heading', { name: 'Sabari Naathan D', level: 3 })
+    ).toBeVisible();
     await expect(dialog).toContainText('PRO');
 
     await page.keyboard.press('Escape');
@@ -115,7 +119,9 @@ test.describe('Core Member Flip Cards & Detail Modal', () => {
     const modalPosterImg = dialog.locator('img[src="/team/posters/vijay-ragav.webp"]');
     await expect(modalPosterImg).toBeVisible();
     await expect(modalPosterImg).toHaveAttribute('alt', 'Vijay Ragav official poster');
-    await expect(dialog.locator('h3')).toHaveText('Vijay Ragav');
+    await expect(
+      dialog.getByRole('heading', { name: 'Vijay Ragav', level: 3 })
+    ).toBeVisible();
     await expect(dialog).toContainText('Poster Designer');
 
     await page.keyboard.press('Escape');
@@ -145,7 +151,9 @@ test.describe('Core Member Flip Cards & Detail Modal', () => {
 
     // Verify no poster image is rendered
     await expect(dialog.locator('img[src*="/team/posters/"]')).toHaveCount(0);
-    await expect(dialog.locator('h3')).toHaveText('Chris Alan');
+    await expect(
+      dialog.getByRole('heading', { name: 'Chris Alan', level: 3 })
+    ).toBeVisible();
     await expect(dialog).toContainText('Technical Coordinator');
     await expect(dialog).toContainText('Technical Team');
     await expect(dialog).toContainText('CSE');
@@ -177,7 +185,9 @@ test.describe('Core Member Flip Cards & Detail Modal', () => {
 
     // Verify no poster image is rendered
     await expect(dialog.locator('img[src*="/team/posters/"]')).toHaveCount(0);
-    await expect(dialog.locator('h3')).toHaveText('Dr A Thilagavathy Vinoth');
+    await expect(
+      dialog.getByRole('heading', { name: 'Dr A Thilagavathy Vinoth', level: 3 })
+    ).toBeVisible();
     await expect(dialog).toContainText('Faculty Coordinator');
     await expect(dialog).not.toContainText('Official Core Member');
 
