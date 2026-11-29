@@ -53,6 +53,9 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://infinitus-seven.vercel.app
 
+      - name: Verify performance budgets
+        run: npm run check:budget
+
       - name: Check site links and routes
         run: npm run check:links
 
