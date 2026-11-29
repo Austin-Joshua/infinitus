@@ -39,17 +39,23 @@ export default function PwaManager() {
     window.addEventListener('offline', handleOffline);
 
     // Register service worker in browser
-    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      window.addEventListener('load', () => {
+    if ('serviceWorker' in navigator && (process.env.NODE_ENV === 'production' || window.__ENABLE_SW__)) {
+      const registerSW = () => {
         navigator.serviceWorker
           .register('/sw.js')
-          .then((registration) => {
+          .then(() => {
             // Service worker successfully registered
           })
           .catch((err) => {
             console.warn('[PWA] Service worker registration failed:', err);
           });
-      });
+      };
+
+      if (document.readyState === 'complete') {
+        registerSW();
+      } else {
+        window.addEventListener('load', registerSW);
+      }
     }
 
     // Capture beforeinstallprompt event for PWA installation

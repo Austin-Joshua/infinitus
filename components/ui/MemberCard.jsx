@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { metaOf } from '@/lib/format';
 import { SOCIAL } from '@/lib/site';
 
@@ -361,46 +361,67 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
             transition={{ duration: 0.16, ease: 'easeOut' }}
             className={`relative z-10 w-full ${
               member.posterUrl ? 'max-w-2xl' : 'max-w-lg'
-            } max-h-[calc(100dvh-2rem)] sm:max-h-[90vh] overflow-y-auto rounded-2xl border border-sunset-orange/40 bg-card p-4 sm:p-6 md:p-8 shadow-2xl shadow-sunset-orange/15 overscroll-contain`}
+            } max-h-[calc(100dvh-2rem)] sm:max-h-[90vh] overflow-y-auto rounded-2xl border border-sunset-orange/40 bg-card p-4 pb-5 sm:p-6 sm:pb-6 md:p-8 shadow-2xl shadow-sunset-orange/15 overscroll-contain`}
           >
-            {/* Close Button */}
+            {/* Close Button with WCAG 44x44px touch target */}
             <button
               ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute right-3.5 top-3.5 sm:right-4 sm:top-4 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/70 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="absolute right-3.5 top-3.5 sm:right-4 sm:top-4 z-20 flex h-11 w-11 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/70 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer touch-manipulation"
             >
               <CloseIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
 
             {member.posterUrl ? (
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-7">
-                {/* Official Member Poster */}
-                <div className="mx-auto w-full max-w-[150px] sm:max-w-[210px] md:max-w-[240px] shrink-0">
-                  <div className="relative aspect-[240/309] w-full overflow-hidden rounded-xl border border-sunset-orange/30 bg-bg/60 shadow-lg shadow-sunset-orange/10">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={member.posterUrl}
-                      alt={`${member.name} official poster`}
-                      width={240}
-                      height={309}
-                      className="h-full w-full object-contain"
-                      loading="eager"
-                    />
+              <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:gap-7">
+                {/* Mobile header (poster + identity in one row) / Desktop poster column */}
+                <div className="flex items-center gap-3.5 sm:block sm:w-[210px] md:sm:w-[240px] sm:shrink-0">
+                  <div className="w-[88px] sm:w-full shrink-0">
+                    <div className="relative aspect-[240/309] w-full overflow-hidden rounded-xl border border-sunset-orange/30 bg-bg/60 shadow-md shadow-sunset-orange/10">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={member.posterUrl}
+                        alt={`${member.name} official poster`}
+                        width={240}
+                        height={309}
+                        className="h-full w-full object-contain"
+                        loading="eager"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Mobile Identity: Name, Role, Badges cleanly aligned next to poster */}
+                  <div className="flex-1 min-w-0 pr-10 sm:hidden text-left">
+                    <h3 id={titleId} className="font-heading text-base font-bold text-fg leading-snug">
+                      {member.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-semibold text-gold">
+                      {member.role}
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      {member.team && (
+                        <span className="inline-block rounded-full bg-accent/10 px-2 py-0.5 font-mono text-[10px] font-medium text-accent">
+                          {member.team}
+                        </span>
+                      )}
+                      {meta && <span className="text-[10px] font-mono text-muted">{meta}</span>}
+                    </div>
                   </div>
                 </div>
 
                 {/* Details Column */}
-                <div className="flex-1 min-w-0 text-center sm:text-left">
-                  <div>
-                    <h3 id={titleId} className="font-heading text-lg font-bold text-fg sm:text-2xl">
+                <div className="flex-1 min-w-0 text-left">
+                  {/* Desktop Identity Header */}
+                  <div className="hidden sm:block">
+                    <h3 id={titleId} className="font-heading text-xl font-bold text-fg sm:text-2xl">
                       {member.name}
                     </h3>
                     <p className="mt-0.5 text-xs sm:text-sm font-semibold text-gold">
                       {member.role}
                     </p>
-                    <div className="mt-1.5 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
                       {member.team && (
                         <span className="inline-block rounded-full bg-accent/10 px-2 sm:px-2.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-medium text-accent">
                           {member.team}
@@ -411,18 +432,18 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                   </div>
 
                   {/* Role Responsibilities */}
-                  <div className="mt-3.5 sm:mt-5 border-t border-fg/10 pt-2.5 sm:pt-4 text-left">
+                  <div className="mt-2.5 sm:mt-5 border-t border-fg/10 pt-2.5 sm:pt-4 text-left">
                     <p className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
                       Role Responsibilities
                     </p>
-                    <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-fg/80">
+                    <p className="mt-1 text-xs sm:text-sm leading-relaxed text-fg/80">
                       {member.responsibilities ||
                         'Active coordinator contributing to INFINITUS club initiatives, event execution, and mathematical community engagement.'}
                     </p>
                   </div>
 
-                  {/* Social & Connect Links */}
-                  <div className="mt-3.5 sm:mt-6 flex items-center justify-between border-t border-fg/10 pt-3 sm:pt-4">
+                  {/* Social & Connect Links + Close Button */}
+                  <div className="mt-3 sm:mt-6 flex items-center justify-between border-t border-fg/10 pt-2.5 sm:pt-4">
                     <div className="flex items-center gap-2">
                       {member.linkedinUrl ? (
                         <a
@@ -430,7 +451,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                           target="_blank"
                           rel="noreferrer noopener"
                           aria-label={`${member.name} on LinkedIn`}
-                          className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20"
+                          className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20 touch-manipulation"
                         >
                           <LinkedinIcon className="h-4 w-4" />
                         </a>
@@ -441,7 +462,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                           target="_blank"
                           rel="noreferrer noopener"
                           aria-label={`${member.name} on Instagram`}
-                          className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20"
+                          className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20 touch-manipulation"
                         >
                           <InstagramIcon className="h-4 w-4" />
                         </a>
@@ -451,7 +472,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                     <button
                       type="button"
                       onClick={onClose}
-                      className="btn-ghost !h-9 sm:!h-10 !px-4 text-xs font-semibold"
+                      className="btn-ghost min-h-[40px] sm:min-h-[44px] !px-4 text-xs font-semibold touch-manipulation inline-flex items-center justify-center"
                     >
                       Close
                     </button>
@@ -461,19 +482,19 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
             ) : (
               <div>
                 {/* Member Header */}
-                <div className="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left">
+                <div className="flex items-center gap-3.5 sm:items-start sm:gap-5 text-left">
                   <div className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 shrink-0 overflow-hidden rounded-full ring-2 ring-accent/30">
                     <Avatar name={member.name} photoUrl={member.photoUrl} role={member.role} />
                   </div>
 
-                  <div className="mt-3 sm:ml-5 sm:mt-0 sm:flex-1">
+                  <div className="flex-1 min-w-0 pr-10">
                     <h3 id={titleId} className="font-heading text-lg sm:text-2xl font-bold text-fg">
                       {member.name}
                     </h3>
                     <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm font-semibold text-gold">
                       {member.role}
                     </p>
-                    <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
+                    <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
                       {member.team && (
                         <span className="inline-block rounded-full bg-accent/10 px-2 sm:px-2.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-medium text-accent">
                           {member.team}
@@ -485,7 +506,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                 </div>
 
                 {/* Role Responsibilities */}
-                <div className="mt-4 sm:mt-6 border-t border-fg/10 pt-3 sm:pt-4 text-left">
+                <div className="mt-3.5 sm:mt-6 border-t border-fg/10 pt-2.5 sm:pt-4 text-left">
                   <p className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
                     Role Responsibilities
                   </p>
@@ -496,7 +517,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                 </div>
 
                 {/* Social & Connect Links */}
-                <div className="mt-4 sm:mt-6 flex items-center justify-between border-t border-fg/10 pt-3 sm:pt-4">
+                <div className="mt-3.5 sm:mt-6 flex items-center justify-between border-t border-fg/10 pt-2.5 sm:pt-4">
                   <div className="flex items-center gap-2">
                     {member.linkedinUrl ? (
                       <a
@@ -504,7 +525,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                         target="_blank"
                         rel="noreferrer noopener"
                         aria-label={`${member.name} on LinkedIn`}
-                        className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20"
+                        className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20 touch-manipulation"
                       >
                         <LinkedinIcon className="h-4 w-4" />
                       </a>
@@ -515,7 +536,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                         target="_blank"
                         rel="noreferrer noopener"
                         aria-label={`${member.name} on Instagram`}
-                        className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20"
+                        className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/80 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange hover:shadow-md hover:shadow-sunset-orange/20 touch-manipulation"
                       >
                         <InstagramIcon className="h-4 w-4" />
                       </a>
@@ -525,7 +546,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="btn-ghost !h-9 sm:!h-10 !px-4 text-xs font-semibold"
+                    className="btn-ghost min-h-[40px] sm:min-h-[44px] !px-4 text-xs font-semibold touch-manipulation inline-flex items-center justify-center"
                   >
                     Close
                   </button>
@@ -548,10 +569,11 @@ export default function MemberCard({ member, onOpen }) {
   const [internalOpen, setInternalOpen] = useState(false);
   const titleId = useId();
   const meta = metaOf(member);
+  const prefersReducedMotion = useReducedMotion();
 
   const handleCardClick = (e) => {
     // If click originated from a link or specific interactive button, don't trigger flip
-    if (e.target.closest('a') || e.target.closest('button[data-action]')) {
+    if (e.target.closest('a') || e.target.closest('button') || e.target.closest('[data-action]')) {
       return;
     }
     setIsFlipped((prev) => !prev);
@@ -574,7 +596,7 @@ export default function MemberCard({ member, onOpen }) {
       >
         <motion.div
           animate={{ rotateY: isFlipped ? 180 : 0 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformStyle: 'preserve-3d' }}
           className="relative h-full w-full"
         >
@@ -584,7 +606,7 @@ export default function MemberCard({ member, onOpen }) {
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
             }}
-            className={`card card-hover flex h-full w-full cursor-pointer flex-col items-center p-4 sm:p-5 lg:p-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`card card-hover flex h-full w-full cursor-pointer flex-col items-center p-4 sm:p-5 lg:p-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent touch-manipulation ${
               isFlipped ? 'pointer-events-none select-none' : 'pointer-events-auto'
             }`}
             role="button"
@@ -631,7 +653,7 @@ export default function MemberCard({ member, onOpen }) {
               WebkitBackfaceVisibility: 'hidden',
               transform: 'rotateY(180deg)',
             }}
-            className={`absolute inset-0 card flex h-full w-full cursor-pointer flex-col items-center justify-between p-3.5 sm:p-4 text-center border-sunset-orange/40 bg-card shadow-lg ${
+            className={`absolute inset-0 card flex h-full w-full cursor-pointer flex-col items-center justify-between p-3.5 sm:p-4 text-center border-sunset-orange/40 bg-card shadow-lg touch-manipulation ${
               isFlipped ? 'pointer-events-auto' : 'pointer-events-none select-none'
             }`}
             role="button"
@@ -672,6 +694,7 @@ export default function MemberCard({ member, onOpen }) {
                   </p>
                 </div>
 
+                {/* Back face actions with WCAG 44x44px touch targets */}
                 <div className="mt-2 flex w-full items-center justify-between border-t border-fg/10 pt-2 text-[10px] sm:text-[11px] font-mono">
                   <button
                     type="button"
@@ -680,7 +703,8 @@ export default function MemberCard({ member, onOpen }) {
                       e.stopPropagation();
                       setIsFlipped(false);
                     }}
-                    className="text-muted hover:text-fg transition-colors px-1.5 py-1"
+                    aria-label={`Flip ${member.name} card`}
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-fg transition-colors px-2 py-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-md cursor-pointer"
                   >
                     ↺ Flip
                   </button>
@@ -688,7 +712,8 @@ export default function MemberCard({ member, onOpen }) {
                     type="button"
                     data-action="details"
                     onClick={handleOpenDetail}
-                    className="font-semibold text-sunset-orange hover:text-accent transition-colors px-1.5 py-1"
+                    aria-label={`Full view for ${member.name}`}
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-semibold text-sunset-orange hover:text-accent transition-colors px-2 py-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-md cursor-pointer"
                   >
                     Full view ↗
                   </button>
@@ -715,6 +740,7 @@ export default function MemberCard({ member, onOpen }) {
                     'Active coordinator contributing to INFINITUS club initiatives and mathematics activities.'}
                 </p>
 
+                {/* Back face actions with WCAG 44x44px touch targets */}
                 <div className="mt-2 flex w-full items-center justify-between border-t border-fg/10 pt-2 text-[10px] sm:text-[11px] font-mono">
                   <button
                     type="button"
@@ -723,7 +749,8 @@ export default function MemberCard({ member, onOpen }) {
                       e.stopPropagation();
                       setIsFlipped(false);
                     }}
-                    className="text-muted hover:text-fg transition-colors px-1.5 py-1"
+                    aria-label={`Flip ${member.name} card`}
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-fg transition-colors px-2 py-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-md cursor-pointer"
                   >
                     ↺ Flip
                   </button>
@@ -731,7 +758,8 @@ export default function MemberCard({ member, onOpen }) {
                     type="button"
                     data-action="details"
                     onClick={handleOpenDetail}
-                    className="font-semibold text-sunset-orange hover:text-accent transition-colors px-1.5 py-1"
+                    aria-label={`Full view for ${member.name}`}
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-semibold text-sunset-orange hover:text-accent transition-colors px-2 py-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-md cursor-pointer"
                   >
                     Full view ↗
                   </button>

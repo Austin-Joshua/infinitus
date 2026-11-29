@@ -23,8 +23,11 @@ describe('safeUrl', () => {
 
   it('rejects dangerous protocols (javascript:, data:, vbscript:, file:)', () => {
     assert.equal(safeUrl('javascript:alert(1)'), null);
+    assert.equal(safeUrl('  javascript:void(0)  '), null);
+    assert.equal(safeUrl('vbscript:msgbox(1)'), null);
     assert.equal(safeUrl('data:text/html,<script>alert(1)</script>'), null);
     assert.equal(safeUrl('file:///etc/passwd'), null);
+    assert.equal(safeUrl('blob:https://example.com/uuid'), null);
   });
 
   it('rejects non-URL strings or empty inputs', () => {

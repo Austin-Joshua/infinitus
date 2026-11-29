@@ -12,8 +12,24 @@ import Counter from '@/components/ui/Counter';
 export default function Hero({ stats = [] }) {
   const ref = useRef(null);
   const [start] = useState(introDelay);
+  const [cursorFlux, setCursorFlux] = useState({ x: -1000, y: -1000, active: false });
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const figureY = useTransform(scrollYProgress, [0, 1], ['0%', '-12%']);
+
+  const handlePointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
+    setCursorFlux({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      active: true,
+    });
+  };
+
+  const handlePointerLeave = () => {
+    setCursorFlux((prev) => ({ ...prev, active: false }));
+  };
 
   const rise = (delay) => ({
     initial: { opacity: 0, y: 8 },
@@ -22,15 +38,31 @@ export default function Hero({ stats = [] }) {
   });
 
   return (
-    <section ref={ref} className="relative overflow-hidden pb-6 pt-20 sm:pb-8 sm:pt-24">
+    <section
+      ref={ref}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative overflow-hidden pb-6 pt-20 sm:pb-8 sm:pt-24"
+    >
       <div aria-hidden="true" className="graph-paper pointer-events-none absolute inset-0" />
+
+      {/* Subtle cursor-responsive mathematical flux reveal (Video 1.1 / 2.1) */}
+      {cursorFlux.active && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300 opacity-70 dark:opacity-50"
+          style={{
+            background: `radial-gradient(380px circle at ${cursorFlux.x}px ${cursorFlux.y}px, rgba(255, 122, 26, 0.09), transparent 75%)`,
+          }}
+        />
+      )}
 
       <div className="container-x relative">
         <div className="grid gap-8 sm:gap-10 pt-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16">
           <div className="text-center lg:text-left mx-auto lg:mx-0 max-w-xl lg:max-w-none">
             <motion.h1
               {...rise(0.3)}
-              className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-fg leading-[1.15]"
+              className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-fg leading-[1.15] heading-balance"
             >
               <span className="sr-only">
                 INFINITUS, the Mathematics Club of Rajalakshmi Institute of Technology, Chennai:{' '}
@@ -86,7 +118,7 @@ export default function Hero({ stats = [] }) {
             {stats.map((stat, i) => (
               <div key={stat.label} className={`flex flex-col-reverse py-2 sm:py-3 ${i ? 'border-l border-fg/10 pl-3 sm:pl-8' : ''}`}>
                 <dt className="mt-1 text-[10px] sm:text-xs text-muted font-mono truncate sm:overflow-visible">{stat.label}</dt>
-                <dd className="font-heading text-xl sm:text-3xl lg:text-5xl font-bold text-fg">
+                <dd className="font-heading text-xl sm:text-3xl lg:text-5xl font-bold text-fg tabular-nums">
                   <Counter value={stat.value} />
                 </dd>
               </div>

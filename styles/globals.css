@@ -23,6 +23,13 @@
   --sunset: 240 58 42;
   --btn-bg: 27 51 80;
   --btn-fg: 240 232 216;
+
+  /* Foundational 5-tier elevation surface tokens (Video 4 Craftsmanship) */
+  --surface-0: 240 232 216; /* Page canvas */
+  --surface-1: 232 222 203; /* Sub-surface / Section backing */
+  --surface-2: 247 242 233; /* Cards & panels */
+  --surface-3: 255 251 245; /* Floating capsules & controls */
+  --surface-4: 255 255 255; /* Modals & popovers */
   color-scheme: light;
 }
 
@@ -34,8 +41,8 @@
   --card-bg: 18 20 32 / 0.95;
   --card-border: 255 122 26 / 0.3;
   --card-border-hover: 255 122 26 / 0.75;
-  --card-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.7), 0 0 18px -2px rgba(255, 122, 26, 0.18), inset 0 1px 1px 0 rgba(255, 122, 26, 0.35);
-  --card-shadow-hover: 0 22px 48px -6px rgba(0, 0, 0, 0.85), 0 0 30px -2px rgba(255, 122, 26, 0.42), inset 0 1px 1.5px 0 rgba(255, 122, 26, 0.55);
+  --card-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.7), 0 0 18px -2px rgba(255, 122, 26, 0.18), inset 0 1px 0 0 rgba(255, 255, 255, 0.12), inset 0 1px 1px 0 rgba(255, 122, 26, 0.35);
+  --card-shadow-hover: 0 22px 48px -6px rgba(0, 0, 0, 0.85), 0 0 30px -2px rgba(255, 122, 26, 0.42), inset 0 1px 0 0 rgba(255, 255, 255, 0.2), inset 0 1px 1.5px 0 rgba(255, 122, 26, 0.55);
   --fg: 242 244 250;
   --muted: 154 160 178;
   /* Secondary: Electric Blue RGB 47 107 255 (HEX #2F6BFF) */
@@ -46,6 +53,13 @@
   --sunset: 255 122 26;
   --btn-bg: 47 107 255;
   --btn-fg: 255 255 255;
+
+  /* Foundational 5-tier elevation surface tokens in Ink mode */
+  --surface-0: 9 10 16;   /* Page canvas: deep void */
+  --surface-1: 15 17 26;  /* Section backing: deep slate */
+  --surface-2: 18 20 32;  /* Cards: Prussian dark tone */
+  --surface-3: 24 28 44;  /* Floating controls & capsules */
+  --surface-4: 30 35 56;  /* Modals & dialog overlays */
   color-scheme: dark;
 }
 
@@ -130,10 +144,16 @@ body {
 
   .h-display {
     @apply font-heading text-2xl font-bold leading-[1.2] tracking-tight text-fg sm:text-3xl lg:text-4xl;
+    text-wrap: balance;
+  }
+
+  .heading-balance {
+    text-wrap: balance;
   }
 
   .lede {
     @apply text-sm leading-relaxed text-muted sm:text-base;
+    text-wrap: pretty;
   }
 
   .card {
@@ -147,6 +167,11 @@ body {
       box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
       border-color 0.2s ease,
       background-color 0.2s ease;
+  }
+
+  /* Continuous Corner Radius: nested media/content aligns with outer card geometry */
+  .card-media {
+    border-radius: calc(1rem - 4px);
   }
 
   .card-hover {

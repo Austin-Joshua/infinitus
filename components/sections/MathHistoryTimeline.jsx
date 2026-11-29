@@ -45,9 +45,11 @@ export default function MathHistoryTimeline() {
     <section
       ref={containerRef}
       id="math-history-timeline"
-      className="section relative overflow-hidden !py-12 sm:!py-16 border-t border-fg/10"
+      className="section relative overflow-hidden !py-12 sm:!py-16 border-t border-fg/10 scroll-mt-20"
       aria-label="Interactive Mathematical History & Heritage Timeline"
     >
+      {/* Anchor alias to support #heritage URL hash navigation */}
+      <div id="heritage" className="absolute -top-20 pointer-events-none" />
       <div aria-hidden="true" className="graph-paper pointer-events-none absolute inset-0 opacity-30" />
 
       <div className="container-x relative">
@@ -59,7 +61,7 @@ export default function MathHistoryTimeline() {
               Mathematical Heritage
             </p>
           </div>
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl mt-2">
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl mt-2 heading-balance">
             Chronicles of Mathematical Discovery
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
@@ -101,7 +103,7 @@ export default function MathHistoryTimeline() {
                     <span className="h-1.5 w-1.5 rounded-full bg-sunset-orange shrink-0 animate-ping" />
                   )}
                 </div>
-                <span className="mt-1 font-mono text-[10px] text-muted line-clamp-1">
+                <span className="mt-1 font-mono text-[10px] text-muted line-clamp-1 tabular-nums">
                   {meta.span}
                 </span>
               </button>
@@ -197,10 +199,10 @@ export default function MathHistoryTimeline() {
               {/* Left Column: Historical Context */}
               <div>
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
-                  <span className="rounded-full border border-sunset-orange/40 bg-sunset-orange/10 px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-semibold text-sunset-orange">
+                  <span className="rounded-full border border-sunset-orange/40 bg-sunset-orange/10 px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-semibold text-sunset-orange tabular-nums">
                     {activeItem.year}
                   </span>
-                  <span className="font-mono text-[10px] sm:text-xs text-muted">
+                  <span className="font-mono text-[10px] sm:text-xs text-muted tabular-nums">
                     {activeItem.century}
                   </span>
                   <span className="rounded-full border border-border/80 bg-bg/80 px-2 py-0.5 font-mono text-[9px] sm:text-[10px] text-muted">
@@ -208,7 +210,7 @@ export default function MathHistoryTimeline() {
                   </span>
                 </div>
 
-                <h3 className="font-heading text-base sm:text-xl lg:text-2xl font-bold text-fg tracking-tight">
+                <h3 className="font-heading text-base sm:text-xl lg:text-2xl font-bold text-fg tracking-tight heading-balance">
                   {activeItem.title}
                 </h3>
                 <p className="font-sans text-[11px] sm:text-xs font-semibold text-sunset-orange mt-0.5">
@@ -235,8 +237,13 @@ export default function MathHistoryTimeline() {
                   Foundational Mathematical Equation
                 </span>
 
-                <div className="mt-1.5 sm:mt-2 overflow-x-auto no-scrollbar rounded-lg bg-card/90 border border-sunset-orange/20 p-2 sm:p-2.5 font-mono text-[11px] sm:text-xs font-bold text-fg">
-                  <code>{activeItem.formula}</code>
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Foundational mathematical equation"
+                  className="mt-1.5 sm:mt-2 overflow-x-auto no-scrollbar overscroll-x-contain rounded-lg bg-card/90 border border-sunset-orange/20 p-2.5 sm:p-3 font-mono text-xs sm:text-sm font-bold text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sunset-orange/50 transition-colors"
+                >
+                  <code className="inline-block whitespace-nowrap min-w-full select-all">{activeItem.formula}</code>
                 </div>
 
                 <div className="mt-2 flex items-center justify-between text-[9px] sm:text-[10px] font-mono text-muted">

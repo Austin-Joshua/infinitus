@@ -30,18 +30,16 @@ test.describe('Hero Interactive Mathematical Canvas (Feature 1A)', () => {
     const canvas = visualizer.locator('canvas');
     await expect(canvas).toBeVisible();
 
-    // Verify initial mode is Lorenz
-    await expect(visualizer.getByRole('tab', { name: 'Lorenz' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    await expect(visualizer).toContainText('dx/dt = σ(y - x)');
-
-    // Switch to Fourier
+    // Verify initial mode is Fourier (∞) (signature Bernoulli Lemniscate identity)
     const fourierTab = visualizer.getByRole('tab', { name: 'Fourier (∞)' });
-    await fourierTab.click();
     await expect(fourierTab).toHaveAttribute('aria-selected', 'true');
     await expect(visualizer).toContainText('Tracing Lemniscate');
+
+    // Switch to Lorenz
+    const lorenzTab = visualizer.getByRole('tab', { name: 'Lorenz' });
+    await lorenzTab.click();
+    await expect(lorenzTab).toHaveAttribute('aria-selected', 'true');
+    await expect(visualizer).toContainText('dx/dt = σ(y - x)');
 
     // Switch to Aizawa
     const aizawaTab = visualizer.getByRole('tab', { name: 'Aizawa' });

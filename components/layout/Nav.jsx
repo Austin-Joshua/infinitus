@@ -296,7 +296,7 @@ export default function Nav() {
         aria-label="Mobile Navigation"
         data-mobile-nav="true"
         className="fixed inset-x-0 bottom-0 z-40 block md:hidden border-t border-sunset-orange/25 bg-bg/95 dark:bg-bg/98 backdrop-blur-2xl shadow-[0_-6px_24px_rgba(0,0,0,0.12)]"
-        style={{ paddingBottom: 'max(0.4rem, env(safe-area-inset-bottom, 0.4rem))' }}
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0.5rem))' }}
       >
         <div className="flex items-center justify-around py-1.5 px-1 max-w-lg mx-auto">
           {MOBILE_BOTTOM_NAV.map((item) => {

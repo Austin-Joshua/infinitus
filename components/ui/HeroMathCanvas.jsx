@@ -41,18 +41,18 @@ function computeLemniscateDFT(numSamples = 256, scale = 110) {
 
 const MODES = [
   {
-    id: 'lorenz',
-    name: 'Lorenz',
-    tag: 'Chaos Theory',
-    formula: 'dx/dt = σ(y - x) · dy/dt = x(ρ - z) - y · dz/dt = xy - βz',
-    desc: '3D strange attractor illustrating deterministic chaos & butterfly effect',
-  },
-  {
     id: 'fourier',
     name: 'Fourier (∞)',
     tag: 'Harmonic Analysis',
     formula: 'f(t) = ∑ Cₖ · e^{i k ω t} → Tracing Lemniscate (∞)',
     desc: 'Harmonic epicycles synthesizing the Infinitus infinity curve',
+  },
+  {
+    id: 'lorenz',
+    name: 'Lorenz',
+    tag: 'Chaos Theory',
+    formula: 'dx/dt = σ(y - x) · dy/dt = x(ρ - z) - y · dz/dt = xy - βz',
+    desc: '3D strange attractor illustrating deterministic chaos & butterfly effect',
   },
   {
     id: 'aizawa',
@@ -66,7 +66,7 @@ const MODES = [
 export default function HeroMathCanvas({ className = '' }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
-  const [mode, setMode] = useState('lorenz');
+  const [mode, setMode] = useState('fourier');
   const [isRunning, setIsRunning] = useState(true);
   const [isInteracting, setIsInteracting] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -76,19 +76,6 @@ export default function HeroMathCanvas({ className = '' }) {
   useEffect(() => {
     isRunningRef.current = isRunning;
   }, [isRunning]);
-
-  // Listen for external simulation mode switch (e.g. from Command Palette)
-  useEffect(() => {
-    const handleSetMode = (e) => {
-      const targetMode = e?.detail;
-      if (targetMode && ['lorenz', 'fourier', 'aizawa'].includes(targetMode)) {
-        setMode(targetMode);
-        playAttractorSwitch();
-      }
-    };
-    window.addEventListener('infinitus:set-math-mode', handleSetMode);
-    return () => window.removeEventListener('infinitus:set-math-mode', handleSetMode);
-  }, []);
 
   // 3D rotation angles & physics state
   const stateRef = useRef({
@@ -103,6 +90,7 @@ export default function HeroMathCanvas({ className = '' }) {
     fourierPath: [],
     lorenzParticles: [],
     aizawaParticles: [],
+    transitionParticles: [],
     dftHarmonics: null,
     isDark: true,
   });
@@ -189,6 +177,56 @@ export default function HeroMathCanvas({ className = '' }) {
     s.fourierTime = 0;
     s.fourierPath = [];
   }, []);
+
+  // Handle mode transitions with mathematical particle disintegration (Video 1.3)
+  const handleSwitchMode = useCallback((newMode) => {
+    if (newMode === mode) return;
+
+    if (!prefersReducedMotion) {
+      const s = stateRef.current;
+      const canvas = canvasRef.current;
+      const rect = canvas ? canvas.getBoundingClientRect() : { width: 400, height: 300 };
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const particles = [];
+      const isDark = s.isDark;
+      const palette = isDark
+        ? ['#FF7A1A', '#2F6BFF', '#F03A2A', '#F2F4FA']
+        : ['#F03A2A', '#1B3350', '#FF7A1A', '#2F6BFF'];
+
+      for (let i = 0; i < 75; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.0 + Math.random() * 3.5;
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 50,
+          y: cy + (Math.random() - 0.5) * 50,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1.0,
+          decay: 0.022 + Math.random() * 0.025,
+          size: 1.2 + Math.random() * 2.0,
+          color: palette[i % palette.length],
+        });
+      }
+      s.transitionParticles = particles;
+    }
+
+    setMode(newMode);
+    initSimulation();
+    playAttractorSwitch();
+  }, [mode, prefersReducedMotion, initSimulation]);
+
+  // Listen for external simulation mode switch (e.g. from Command Palette)
+  useEffect(() => {
+    const handleSetMode = (e) => {
+      const targetMode = e?.detail;
+      if (targetMode && ['lorenz', 'fourier', 'aizawa'].includes(targetMode)) {
+        handleSwitchMode(targetMode);
+      }
+    };
+    window.addEventListener('infinitus:set-math-mode', handleSetMode);
+    return () => window.removeEventListener('infinitus:set-math-mode', handleSetMode);
+  }, [handleSwitchMode]);
 
   // Update theme colors
   useEffect(() => {
@@ -417,8 +455,21 @@ export default function HeroMathCanvas({ className = '' }) {
             ctx.stroke();
           }
 
-          // Append traced point only when running
-          if (isRunningNow) {
+          // Append traced point only when running (or static prefill for reduced motion)
+          if (prefersReducedMotion && s.fourierPath.length < 200) {
+            s.fourierPath = [];
+            for (let t = 0; t <= Math.PI * 2; t += 0.02) {
+              let px = cx;
+              let py = cy;
+              for (let i = 0; i < harmonics.length; i++) {
+                const h = harmonics[i];
+                const theta = h.freq * t + h.phase;
+                px += h.amp * Math.cos(theta);
+                py += h.amp * Math.sin(theta);
+              }
+              s.fourierPath.push({ x: px, y: py });
+            }
+          } else if (isRunningNow) {
             s.fourierPath.push({ x: epX, y: epY });
             if (s.fourierPath.length > 320) s.fourierPath.shift();
           }
@@ -502,6 +553,31 @@ export default function HeroMathCanvas({ className = '' }) {
             ctx.beginPath();
             ctx.arc(head.px, head.py, 1.5, 0, Math.PI * 2);
             ctx.fill();
+          }
+        }
+
+        // Transient mathematical entropy particles (Video 1.3: Disintegration & Reconstitution)
+        if (s.transitionParticles && s.transitionParticles.length > 0) {
+          for (let i = s.transitionParticles.length - 1; i >= 0; i--) {
+            const tp = s.transitionParticles[i];
+            tp.x += tp.vx;
+            tp.y += tp.vy;
+            tp.vx *= 0.94;
+            tp.vy *= 0.94;
+            tp.alpha -= tp.decay;
+
+            if (tp.alpha <= 0.01) {
+              s.transitionParticles.splice(i, 1);
+              continue;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, tp.alpha);
+            ctx.fillStyle = tp.color;
+            ctx.beginPath();
+            ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
         }
       }
@@ -605,6 +681,32 @@ export default function HeroMathCanvas({ className = '' }) {
     stateRef.current.velX = 0.002;
     stateRef.current.velY = 0.004;
     initSimulation();
+
+    if (!prefersReducedMotion) {
+      const s = stateRef.current;
+      const canvas = canvasRef.current;
+      const rect = canvas ? canvas.getBoundingClientRect() : { width: 400, height: 300 };
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const particles = [];
+      const isDark = s.isDark;
+      const palette = isDark ? ['#FF7A1A', '#2F6BFF'] : ['#F03A2A', '#1B3350'];
+      for (let i = 0; i < 40; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.8 + Math.random() * 2.5;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 0.85,
+          decay: 0.03,
+          size: 1.0 + Math.random() * 1.5,
+          color: palette[i % palette.length],
+        });
+      }
+      s.transitionParticles = particles;
+    }
   };
 
   const activeMode = MODES.find((m) => m.id === mode) || MODES[0];
@@ -626,11 +728,7 @@ export default function HeroMathCanvas({ className = '' }) {
                 key={m.id}
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => {
-                  setMode(m.id);
-                  initSimulation();
-                  playAttractorSwitch();
-                }}
+                onClick={() => handleSwitchMode(m.id)}
                 className={`px-2 py-1 sm:px-2.5 sm:py-1 text-[11px] sm:text-xs font-mono rounded-lg transition-all whitespace-nowrap ${
                   isActive
                     ? 'bg-accent text-btn-fg font-semibold shadow-sm'

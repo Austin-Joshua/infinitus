@@ -429,10 +429,10 @@ export default function LightboxModal({
             }}
           >
             <div className="flex flex-col min-w-0 pr-4 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-              <h2 className="line-clamp-2 text-sm sm:text-base md:text-lg font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] leading-tight">
+              <h2 className="line-clamp-2 text-sm sm:text-base md:text-lg font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] leading-tight heading-balance">
                 {current.caption}
               </h2>
-              <div className="mt-1 flex items-center flex-wrap gap-x-2 text-xs font-mono text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+              <div className="mt-1 flex items-center flex-wrap gap-x-2 text-xs font-mono text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] tabular-nums">
                 {current.date && <span>{current.date}</span>}
                 {photos.length > 1 && (
                   <span>
@@ -520,10 +520,10 @@ export default function LightboxModal({
               <motion.div
                 key={current.src}
                 custom={direction}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 className="relative flex items-center justify-center w-full h-full pointer-events-none"
               >
                 <div

@@ -139,7 +139,7 @@ Infinitus/
 │   └── gallery/            # Gallery photos
 ├── components/
 │   ├── brand/              # InfinitusLogo, RitLogo
-│   ├── layout/             # Nav, Footer, Loader, PageHeader
+│   ├── layout/             # Nav, Footer, IntroCurtain, PageHeader
 │   ├── sections/           # Page sections (Hero, About, Journey, Events…)
 │   │   └── home/           # Homepage-only sections
 │   └── ui/                 # Shared UI (cards, browsers, gallery grid, lemniscate, reveal)

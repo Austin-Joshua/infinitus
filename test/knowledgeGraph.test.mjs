@@ -44,4 +44,42 @@ describe('Mathematical Knowledge Graph (Feature 1C)', () => {
       assert.ok(typeof link.strength === 'number', 'Link must have spring strength');
     }
   });
+
+  it('specifically maps escape-the-math-room to Logic and Cryptography', () => {
+    const { nodes, links } = buildKnowledgeGraph(EVENTS, 1000, 700);
+    const escapeNode = nodes.find((n) => n.id === 'event-escape-the-math-room');
+
+    assert.ok(escapeNode, 'escape-the-math-room node must exist in the knowledge graph');
+    assert.equal(escapeNode.domainId, 'logic', 'Primary domain must be logic');
+    assert.equal(escapeNode.domainShortName, 'Logic & Cryptography', 'Short name must be Logic & Cryptography');
+    assert.match(escapeNode.domainName, /Logic.*Cryptography/i, 'Full name must include Logic and Cryptography');
+    assert.equal(escapeNode.secondaryDomainId, 'discrete');
+
+    // Verify primary and secondary link connections
+    const primaryLink = links.find(
+      (l) => l.source.id === 'event-escape-the-math-room' && l.target.id === 'domain-logic'
+    );
+    assert.ok(primaryLink, 'Must have primary link from escape-the-math-room to domain-logic');
+    assert.equal(primaryLink.isSecondary, false);
+
+    const secondaryLink = links.find(
+      (l) => l.source.id === 'event-escape-the-math-room' && l.target.id === 'domain-discrete'
+    );
+    assert.ok(secondaryLink, 'Must have secondary link from escape-the-math-room to domain-discrete');
+    assert.equal(secondaryLink.isSecondary, true);
+  });
+
+  it('guarantees zero duplicate event nodes even when duplicate event payloads are supplied', () => {
+    const duplicatePayload = [...EVENTS, ...EVENTS]; // 86 events
+    const { nodes } = buildKnowledgeGraph(duplicatePayload, 1000, 700);
+
+    const eventNodes = nodes.filter((n) => n.type === 'event');
+    assert.equal(eventNodes.length, 43, 'Must strictly deduplicate events to exactly 43 nodes');
+
+    const ids = new Set();
+    for (const node of nodes) {
+      assert.equal(ids.has(node.id), false, `Duplicate node detected: ${node.id}`);
+      ids.add(node.id);
+    }
+  });
 });

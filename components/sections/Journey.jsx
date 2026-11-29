@@ -30,7 +30,9 @@ function YearDetailModal({ step, open, onClose }) {
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const lastFocusedRef = useRef(null);
   const titleId = useId();
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     setMounted(true);
@@ -38,6 +40,7 @@ function YearDetailModal({ step, open, onClose }) {
 
   useEffect(() => {
     if (!open) return undefined;
+    lastFocusedRef.current = document.activeElement;
 
     const timer = setTimeout(() => {
       if (closeBtnRef.current) closeBtnRef.current.focus();
@@ -47,6 +50,25 @@ function YearDetailModal({ step, open, onClose }) {
       if (e.key === 'Escape') {
         playClick();
         onClose();
+        return;
+      }
+
+      // Keyboard focus trap within active modal dialog
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -58,6 +80,9 @@ function YearDetailModal({ step, open, onClose }) {
       clearTimeout(timer);
       document.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
+      if (lastFocusedRef.current && typeof lastFocusedRef.current.focus === 'function') {
+        lastFocusedRef.current.focus();
+      }
     };
   }, [open, onClose]);
 
@@ -89,14 +114,26 @@ function YearDetailModal({ step, open, onClose }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          initial={{ opacity: 0, rotateY: -80, scale: 0.8, y: 16 }}
-          animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
-          exit={{ opacity: 0, rotateY: 80, scale: 0.8, y: 12 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          initial={
+            prefersReducedMotion
+              ? { opacity: 0 }
+              : { opacity: 0, rotateY: -80, scale: 0.8, y: 16 }
+          }
+          animate={
+            prefersReducedMotion
+              ? { opacity: 1 }
+              : { opacity: 1, rotateY: 0, scale: 1, y: 0 }
+          }
+          exit={
+            prefersReducedMotion
+              ? { opacity: 0 }
+              : { opacity: 0, rotateY: 80, scale: 0.8, y: 12 }
+          }
+          transition={{ duration: prefersReducedMotion ? 0.05 : 0.28, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformStyle: 'preserve-3d' }}
-          className="relative z-10 w-full max-w-2xl max-h-[88vh] overflow-y-auto no-scrollbar rounded-2xl border border-sunset-orange/40 bg-card p-6 sm:p-8 shadow-2xl shadow-sunset-orange/15"
+          className="relative z-10 w-full max-w-2xl max-h-[88vh] max-h-[90dvh] overflow-y-auto no-scrollbar rounded-2xl border border-sunset-orange/40 bg-card p-5 sm:p-8 shadow-2xl shadow-sunset-orange/15 overscroll-contain"
         >
-          {/* Close Button */}
+          {/* Close Button with WCAG 44x44px touch target */}
           <button
             ref={closeBtnRef}
             type="button"
@@ -105,7 +142,7 @@ function YearDetailModal({ step, open, onClose }) {
               onClose();
             }}
             aria-label="Close"
-            className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/70 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+            className="absolute right-3.5 top-3.5 sm:right-4 sm:top-4 z-20 flex h-11 w-11 items-center justify-center rounded-xl border border-sunset-orange/30 bg-card text-fg/70 transition-all hover:border-sunset-orange hover:bg-card hover:text-sunset-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer touch-manipulation"
           >
             <CloseIcon className="h-4 w-4" />
           </button>
@@ -114,7 +151,7 @@ function YearDetailModal({ step, open, onClose }) {
           <div className="flex items-start justify-between gap-4 border-b border-fg/10 pb-5 pr-8">
             <div>
               <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-                <span className="font-heading text-3xl sm:text-4xl font-extrabold text-sunset-orange">
+                <span className="font-heading text-3xl sm:text-4xl font-extrabold text-sunset-orange tabular-nums">
                   {step.year}
                 </span>
                 {step.symbol && (
@@ -133,7 +170,7 @@ function YearDetailModal({ step, open, onClose }) {
                   </span>
                 )}
               </div>
-              <h3 id={titleId} className="font-heading text-xl sm:text-2xl font-bold text-fg">
+              <h3 id={titleId} className="font-heading text-xl sm:text-2xl font-bold text-fg heading-balance">
                 {step.title}
               </h3>
             </div>
@@ -213,7 +250,7 @@ function YearDetailModal({ step, open, onClose }) {
                 playClick();
                 onClose();
               }}
-              className="btn-primary !px-6 !py-2.5 text-xs font-bold cursor-pointer"
+              className="btn-primary min-h-[44px] !px-6 !py-2.5 text-xs font-bold cursor-pointer touch-manipulation inline-flex items-center justify-center"
             >
               Done Reading
             </button>
@@ -265,7 +302,7 @@ function JourneyCard({ step, isEnlarged, onEnlarge }) {
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
           }}
-          className="card card-hover flex h-full w-full flex-col justify-between overflow-hidden rounded-xl p-5 sm:p-6 border border-fg/15 bg-card shadow-md transition-all duration-300 hover:shadow-xl hover:border-sunset-orange/50 hover:-translate-y-1"
+          className="card card-hover flex h-full w-full flex-col justify-between overflow-hidden rounded-xl p-5 sm:p-6 border border-fg/15 bg-card shadow-md transition-all duration-300 hover:shadow-xl hover:border-sunset-orange/50 hover:-translate-y-1 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           role="button"
           tabIndex={0}
           aria-label={`${step.year}: ${step.title}. Click to flip card and view details.`}
@@ -342,7 +379,7 @@ function JourneyCard({ step, isEnlarged, onEnlarge }) {
           <div>
             <div className="flex items-center justify-between gap-2 border-b border-fg/10 pb-2">
               <div className="flex items-center gap-2">
-                <span className="font-heading text-lg sm:text-xl font-bold text-sunset-orange shrink-0">
+                <span className="font-heading text-lg sm:text-xl font-bold text-sunset-orange shrink-0 tabular-nums">
                   {step.year} Archive
                 </span>
                 {step.symbol && (
@@ -364,7 +401,7 @@ function JourneyCard({ step, isEnlarged, onEnlarge }) {
                     key={sIdx}
                     className="flex flex-col justify-between rounded-lg border border-fg/10 bg-bg-2/60 p-2 min-h-[68px] sm:min-h-[72px]"
                   >
-                    <p className="font-heading text-sm sm:text-base font-extrabold text-sunset-orange leading-none pt-0.5">
+                    <p className="font-heading text-sm sm:text-base font-extrabold text-sunset-orange leading-none pt-0.5 tabular-nums">
                       {stat.value}
                     </p>
                     <p className="mt-1 font-mono text-[8px] sm:text-[9px] uppercase tracking-tight text-muted font-bold leading-tight">
@@ -399,7 +436,9 @@ export default function Journey({ heading, steps }) {
   const at = (i) => 0.05 + (DRAW * i) / steps.length;
 
   return (
-    <section id="journey-timeline" className="section relative overflow-hidden !py-8 sm:!py-14">
+    <section id="journey-timeline" className="section relative overflow-hidden !py-8 sm:!py-14 scroll-mt-20">
+      {/* Anchor alias to support #journey URL hash navigation */}
+      <div id="journey" className="absolute -top-20 pointer-events-none" />
       {/* Subtle graph paper and floating mathematical symbols */}
       <div aria-hidden="true" className="graph-paper pointer-events-none absolute inset-0 opacity-40" />
 

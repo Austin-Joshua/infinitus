@@ -423,21 +423,21 @@ export default function FeaturedEventsSlider({
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-sunset-orange">
+                      <span className="font-mono text-xs font-semibold text-sunset-orange tabular-nums">
                         {String(rawIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
                       </span>
                     </div>
                   </div>
 
                   {/* Title */}
-                  <h2 className="mt-3 sm:mt-4 font-heading text-2xl font-bold leading-tight tracking-tight text-fg sm:text-3xl lg:text-4xl">
+                  <h2 className="mt-3 sm:mt-4 font-heading text-2xl font-bold leading-tight tracking-tight text-fg sm:text-3xl lg:text-4xl heading-balance">
                     <Link href={eventHref(ev)} prefetch={true} className="transition-colors hover:text-accent">
                       {ev.title}
                     </Link>
                   </h2>
 
                   {/* Date & Venue */}
-                  <p className="mt-2.5 font-mono text-xs sm:text-sm text-accent font-medium">
+                  <p className="mt-2.5 font-mono text-xs sm:text-sm text-accent font-medium tabular-nums">
                     {formatEventDate(ev.eventDate, ev.endDate)}
                     {ev.venue ? ` · ${ev.venue}` : ''}
                   </p>

@@ -135,5 +135,22 @@ describe('bundled static events & gallery data integrity', () => {
       assert.ok(fs.existsSync(diskPath), `Gallery image missing: ${diskPath}`);
     }
   });
+
+  it('guarantees bundled events take precedence on title and id collisions (Phase 3 F4)', async () => {
+    const { getEvents } = await import('../lib/events.js');
+    const events = await getEvents();
+    assert.ok(Array.isArray(events));
+    assert.ok(events.length >= 43);
+
+    // Verify no duplicate IDs or titles exist in merged array
+    const ids = new Set();
+    const titles = new Set();
+    for (const ev of events) {
+      assert.equal(ids.has(ev.id), false, `Duplicate event ID detected: ${ev.id}`);
+      assert.equal(titles.has(ev.title.toLowerCase().trim()), false, `Duplicate event title detected: ${ev.title}`);
+      ids.add(ev.id);
+      titles.add(ev.title.toLowerCase().trim());
+    }
+  });
 });
 

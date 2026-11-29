@@ -260,11 +260,18 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
           // Helper to check if a node is highlighted
           const isNodeHighlighted = (node) => {
             if (query) {
+              const inHighlights = Array.isArray(node.highlights) && node.highlights.some((h) => String(h).toLowerCase().includes(query));
+              const inDomain =
+                (node.domainName && node.domainName.toLowerCase().includes(query)) ||
+                (node.domainShortName && node.domainShortName.toLowerCase().includes(query));
               return (
-                node.name?.toLowerCase().includes(query) ||
-                node.title?.toLowerCase().includes(query) ||
-                node.eventType?.toLowerCase().includes(query) ||
-                node.venue?.toLowerCase().includes(query)
+                (node.name && node.name.toLowerCase().includes(query)) ||
+                (node.title && node.title.toLowerCase().includes(query)) ||
+                (node.eventType && node.eventType.toLowerCase().includes(query)) ||
+                (node.venue && node.venue.toLowerCase().includes(query)) ||
+                (node.description && node.description.toLowerCase().includes(query)) ||
+                inHighlights ||
+                inDomain
               );
             }
             if (activeHover) {
@@ -300,8 +307,8 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
                 ? link.source.color || '#FF7A1A'
                 : link.source.colorLight || '#D95A00'
               : isDark
-              ? 'rgba(255, 255, 255, 0.15)'
-              : 'rgba(20, 36, 56, 0.12)';
+                ? 'rgba(255, 255, 255, 0.15)'
+                : 'rgba(20, 36, 56, 0.12)';
 
             ctx.lineWidth = highlighted
               ? (link.isDomainRing ? 1.5 : 2) / s.transform.scale
@@ -485,7 +492,7 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
     }
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
   };
 
   const handlePointerMove = (e) => {
@@ -561,7 +568,7 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
     }
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
   };
 
   // Wheel zoom
@@ -639,11 +646,10 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
             setSelectedDomain('all');
             stateRef.current.alpha = 0.35;
           }}
-          className={`rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap transition-all ${
-            selectedDomain === 'all'
+          className={`rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap transition-all ${selectedDomain === 'all'
               ? 'bg-accent text-btn-fg font-semibold shadow-sm'
               : 'text-muted hover:text-fg hover:bg-fg/5'
-          }`}
+            }`}
         >
           All Branches (44)
         </button>
@@ -659,11 +665,10 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
                 setSelectedDomain(isActive ? 'all' : domain.id);
                 stateRef.current.alpha = 0.35;
               }}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap transition-all ${
-                isActive
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap transition-all ${isActive
                   ? 'bg-accent text-btn-fg font-semibold shadow-sm'
                   : 'text-muted hover:text-fg hover:bg-fg/5'
-              }`}
+                }`}
             >
               <span className="font-serif font-bold">{domain.symbol}</span>
               <span>{domain.shortName}</span>
