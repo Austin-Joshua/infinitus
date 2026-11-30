@@ -60,24 +60,30 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
-      // Social crawler link previews (WhatsApp, LinkedIn, Facebook) require cross-origin access for OG images
+      // Social crawler link previews & search favicon proxies require cross-origin access for OG cards and brand icons
       {
         source: '/opengraph-image',
-        headers: [
-          {
-            key: 'Cross-Origin-Resource-Policy',
-            value: 'cross-origin',
-          },
-        ],
+        headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }],
       },
       {
-        source: '/brand/infinitus-og.png',
-        headers: [
-          {
-            key: 'Cross-Origin-Resource-Policy',
-            value: 'cross-origin',
-          },
-        ],
+        source: '/events/:id/opengraph-image',
+        headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }],
+      },
+      {
+        source: '/brand/:path*',
+        headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }],
+      },
+      {
+        source: '/favicon.ico',
+        headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }],
+      },
+      {
+        source: '/icon.png',
+        headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }],
+      },
+      {
+        source: '/apple-icon.png',
+        headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }],
       },
     ];
   },
