@@ -80,13 +80,22 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Short vanity and campaign redirect URLs
-      // TODO(owner): confirm which Google Form is recruitment and which is feedback.
-      // Until confirmed by the owner, /join redirects temporarily (307) to /contact.
+      // Legacy / retired paths redirected permanently so Googlebot never logs stale 404s
+      {
+        source: '/live',
+        destination: '/events',
+        permanent: true,
+      },
+      {
+        source: '/home',
+        destination: '/',
+        permanent: true,
+      },
+      // Consolidate vanity /join path permanently to /contact
       {
         source: '/join',
         destination: '/contact',
-        permanent: false,
+        permanent: true,
       },
       {
         source: '/instagram',

@@ -7,7 +7,8 @@ import GalleryGrid from '@/components/ui/GalleryGrid';
 import JsonLd from '@/components/seo/JsonLd';
 import AddToCalendarMenu from '@/components/ui/AddToCalendarMenu';
 import { EVENTS } from '@/lib/data';
-import { getEvent } from '@/lib/events';
+import { getEvent, getEvents } from '@/lib/events';
+import { ARTICLE_SUMMARIES } from '@/lib/blog';
 import { formatEventDate } from '@/lib/format';
 import { COPY, CLUB_NAME, SITE } from '@/lib/site';
 import { pageMetadata, absoluteUrl, breadcrumbJsonLd } from '@/lib/seo';
@@ -59,12 +60,28 @@ function NeighbourLink({ event, label, align }) {
 
 export default async function EventPage({ params }) {
   const { id } = await params;
-  const found = await getEvent(decodeURIComponent(id));
+  const [found, allEvents] = await Promise.all([getEvent(decodeURIComponent(id)), getEvents()]);
   if (!found) notFound();
   const { event, newer, older } = found;
   const isUpcoming = event.status === 'upcoming';
   const hasOnlineForm = Boolean(event.registrationFormUrl);
   const formattedDate = formatEventDate(event.eventDate, event.endDate);
+
+  const peerEvents = allEvents
+    .filter((candidate) => candidate.id !== event.id && candidate.id !== newer?.id && candidate.id !== older?.id)
+    .sort((a, b) => Number(b.eventType === event.eventType) - Number(a.eventType === event.eventType))
+    .slice(0, 3);
+
+  const guideTokens = `${event.title} ${event.eventType || ''} ${(event.highlights || []).join(' ')}`.toLowerCase();
+  const relatedGuides = [...ARTICLE_SUMMARIES]
+    .sort((a, b) => {
+      const score = (article) => {
+        const text = `${article.title} ${article.category} ${article.keyword}`.toLowerCase();
+        return guideTokens.split(/\s+/).reduce((acc, tok) => (tok.length > 3 && text.includes(tok) ? acc + 1 : acc), 0);
+      };
+      return score(b) - score(a);
+    })
+    .slice(0, 3);
   const photos = (event.images || []).map((src, i) => ({
     src,
     width: 1080,
@@ -122,6 +139,13 @@ export default async function EventPage({ params }) {
       '@type': 'Organization',
       name: CLUB_NAME,
       url: SITE.url,
+    },
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'INR',
+      availability: isUpcoming ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+      url: absoluteUrl(`/events/${encodeURIComponent(event.id)}`),
     },
   };
 
@@ -214,6 +238,33 @@ export default async function EventPage({ params }) {
                     ))}
                   </ul>
                 )}
+
+                <section
+                  aria-labelledby="event-format-heading"
+                  className="mt-8 rounded-2xl border border-fg/12 bg-card/60 p-5 sm:p-6 space-y-3"
+                >
+                  <h2 id="event-format-heading" className="font-heading text-lg sm:text-xl font-bold text-fg">
+                    Format, Participation & Key Takeaways
+                  </h2>
+                  <p className="text-xs sm:text-sm leading-relaxed text-muted">
+                    Hosted by the {CLUB_NAME} at Rajalakshmi Institute of Technology (RIT), Chennai,{' '}
+                    <strong className="font-semibold text-fg">{event.title}</strong> is organized as a{' '}
+                    <span className="text-fg">{event.eventType || 'campus mathematical session'}</span>
+                    {event.venue ? ` taking place at ${event.venue}` : ''}. Designed for engineering students
+                    exploring rigorous mathematical thinking beyond textbook formulas, the session emphasizes{' '}
+                    {event.highlights?.length > 0
+                      ? event.highlights.slice(0, 4).join(', ').toLowerCase()
+                      : 'analytical reasoning, collaborative problem solving, and structured logical deduction'}
+                    .
+                  </p>
+                  <p className="text-xs sm:text-sm leading-relaxed text-muted">
+                    {isUpcoming
+                      ? hasOnlineForm
+                        ? 'Participants are advised to complete the official registration form early, bring a valid RIT college ID card to check-in, and review the competition prep guides linked below ahead of round one.'
+                        : 'Teams and individual participants can check in directly at the venue desk prior to launch. Core coordinators brief all contestants on scoring rules, time limits, and tie-breaker criteria before play begins.'
+                      : 'This session forms part of INFINITUS Chennai’s multi-year archive of technical workshops, timed logic relays, and inter-college symposium programming. Explore related sessions and preparation articles below to get ready for the next edition.'}
+                  </p>
+                </section>
 
                 {/* Registration & Attendance Instructions Box (Requirement 4) */}
                 {isUpcoming && (
@@ -315,6 +366,66 @@ export default async function EventPage({ params }) {
               </Link>
             </div>
           </div>
+
+          {peerEvents.length > 0 && (
+            <section aria-labelledby="peer-events-heading" className="mt-12">
+              <h2 id="peer-events-heading" className="font-heading text-xl sm:text-2xl font-bold text-fg">
+                More INFINITUS Mathematics Events
+              </h2>
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {peerEvents.map((peer) => (
+                  <Link
+                    key={peer.id}
+                    href={eventHref(peer)}
+                    prefetch={true}
+                    className="card card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                        {peer.eventType || 'Club Event'}
+                      </span>
+                      <h3 className="mt-1 font-heading text-base sm:text-lg font-bold text-fg leading-snug">
+                        {peer.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs text-muted line-clamp-2">{peer.description}</p>
+                    </div>
+                    <span className="font-mono text-[11px] text-fg/80">
+                      {formatEventDate(peer.eventDate, peer.endDate)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {relatedGuides.length > 0 && (
+            <section aria-labelledby="event-guides-heading" className="mt-10">
+              <h2 id="event-guides-heading" className="font-heading text-xl sm:text-2xl font-bold text-fg">
+                Recommended Preparation Guides
+              </h2>
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {relatedGuides.map((guide) => (
+                  <Link
+                    key={guide.slug}
+                    href={`/blog/${encodeURIComponent(guide.slug)}`}
+                    prefetch={true}
+                    className="card card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2.5"
+                  >
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-sunset-orange font-semibold">
+                        {guide.category}
+                      </span>
+                      <h3 className="mt-1 font-heading text-base font-bold text-fg leading-snug">
+                        {guide.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs text-muted line-clamp-2">{guide.excerpt}</p>
+                    </div>
+                    <span className="font-mono text-[11px] text-accent">Read guide →</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           <nav aria-label="Adjacent events" className="mt-12 grid grid-cols-1 border-t border-fg/15 sm:grid-cols-2">
             <NeighbourLink event={older} label="Previous Event" align="left" />

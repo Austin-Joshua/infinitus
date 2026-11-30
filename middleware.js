@@ -26,9 +26,9 @@ export function middleware(request) {
   // 1. API Route Protection
   if (pathname.startsWith('/api/')) {
     const method = request.method.toUpperCase();
-    // /api/report-error allows POST telemetry; all other endpoints are strictly read-only GET/HEAD
-    const isReportError = pathname === '/api/report-error';
-    const allowedMethods = isReportError ? ['POST', 'OPTIONS'] : ['GET', 'HEAD', 'OPTIONS'];
+    // /api/report-error and /api/newsletter accept POST; all other endpoints are strictly read-only GET/HEAD
+    const postEndpoints = ['/api/report-error', '/api/newsletter'];
+    const allowedMethods = postEndpoints.includes(pathname) ? ['POST', 'OPTIONS'] : ['GET', 'HEAD', 'OPTIONS'];
 
     if (!allowedMethods.includes(method)) {
       return NextResponse.json(

@@ -7,7 +7,7 @@ export const metadata = {
   description: 'The requested page could not be found on the INFINITUS website.',
   robots: {
     index: false,
-    follow: false,
+    follow: true,
   },
 };
 

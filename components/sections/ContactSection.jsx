@@ -147,6 +147,45 @@ export default function ContactSection() {
           </div>
         </div>
 
+        {/* Ways to Engage & Campus Information (prevents thin-page classification & aids Phase 3 collaborations) */}
+        <section aria-labelledby="contact-pathways-heading" className="mt-12 space-y-5">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">
+              Student Wings & Partnerships
+            </p>
+            <h2 id="contact-pathways-heading" className="mt-1 font-heading text-xl sm:text-2xl font-bold text-fg">
+              How Students, Faculty & Partner Clubs Work With INFINITUS
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <div className="card rounded-2xl p-5 sm:p-6">
+              <h3 className="font-heading text-lg font-bold text-fg">Olympiad & Contest Participation</h3>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+                Open to students across CSE, AIDS, ECE, EEE, Mechanical, and Biotechnology at Rajalakshmi Institute of Technology, Chennai. Follow <Link href="/events" prefetch={true} className="text-accent hover:underline">upcoming campus events</Link> for relay teams and quiz rounds.
+              </p>
+            </div>
+            <div className="card rounded-2xl p-5 sm:p-6">
+              <h3 className="font-heading text-lg font-bold text-fg">Workshops & Technical Software</h3>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+                Practical sessions covering Scilab simulations, algorithmic logic, and mathematical web engineering built by the <Link href="/team" prefetch={true} className="text-accent hover:underline">Core Committee</Link> across six operational wings.
+              </p>
+            </div>
+            <div className="card rounded-2xl p-5 sm:p-6">
+              <h3 className="font-heading text-lg font-bold text-fg">Inter-College & School Outreach</h3>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+                Student chapters and high schools across Chennai can coordinate joint symposiums, guest lectures, and Math Bee championships such as <Link href="/blog/event-report-shinka-strikers-2026" prefetch={true} className="text-accent hover:underline">SHINKA — Strikers 2026</Link>.
+              </p>
+            </div>
+            <div className="card rounded-2xl p-5 sm:p-6">
+              <h3 className="font-heading text-lg font-bold text-fg">Campus Venue & Correspondence</h3>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+                Rajalakshmi Institute of Technology (RIT), Chennai, Tamil Nadu, India. Official correspondence via <a href={`mailto:${SITE.contactEmail}`} className="text-accent hover:underline">{SITE.contactEmail}</a> or <Link href="/about" prefetch={true} className="text-accent hover:underline">institutional club overview</Link>.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Newsletter Digest Opt-In */}
         <div className="mt-10">
           <NewsletterSignup compact />

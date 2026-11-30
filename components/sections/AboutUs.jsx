@@ -111,6 +111,97 @@ export default function AboutUs() {
       <MathHistoryTimeline />
 
       <Journey heading={about.journeyHeading} steps={about.journey} />
+
+      {/* Phase 3 Press, Institutional Citations & Resource Hub */}
+      <section aria-labelledby="institutional-resources-heading" className="section !pt-6 !pb-20 sm:!pb-28">
+        <div className="container-x grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="card rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">
+                Official Profile & Press Facts
+              </p>
+              <h2 id="institutional-resources-heading" className="mt-1.5 font-heading text-xl sm:text-2xl font-bold text-fg">
+                Institutional & Partner Collaboration Reference
+              </h2>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+                Verified profile details for college club directories, local Chennai student publications, symposium partners, and guest speakers.
+              </p>
+              <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border-t border-fg/10 pt-4">
+                <div>
+                  <dt className="font-mono uppercase tracking-wider text-muted">Organization</dt>
+                  <dd className="mt-0.5 font-semibold text-fg">INFINITUS Mathematics Club</dd>
+                </div>
+                <div>
+                  <dt className="font-mono uppercase tracking-wider text-muted">Institution</dt>
+                  <dd className="mt-0.5 font-semibold text-fg">Rajalakshmi Institute of Technology, Chennai</dd>
+                </div>
+                <div>
+                  <dt className="font-mono uppercase tracking-wider text-muted">Active Since</dt>
+                  <dd className="mt-0.5 font-semibold text-fg">2023 ({conductedCount}+ events hosted)</dd>
+                </div>
+                <div>
+                  <dt className="font-mono uppercase tracking-wider text-muted">Contact</dt>
+                  <dd className="mt-0.5 font-semibold text-fg">infinitus@ritchennai.edu.in</dd>
+                </div>
+              </dl>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/contact" prefetch={true} className="btn-primary !px-4 !py-2 text-xs">
+                Partner With Us
+              </Link>
+              <a
+                href={SOCIAL.instagram}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="btn-ghost !px-4 !py-2 text-xs"
+              >
+                {SOCIAL.instagramHandle}
+              </a>
+            </div>
+          </div>
+
+          <div className="card rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-sunset-orange font-semibold">
+                Open Resource Library
+              </p>
+              <h3 className="mt-1.5 font-heading text-xl sm:text-2xl font-bold text-fg">
+                Shareable Competition & Study Guides
+              </h3>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+                Explore curated preparation roadmaps, real-world math case studies, and Chennai contest directories authored by INFINITUS members.
+              </p>
+              <ul className="mt-4 space-y-2 text-xs sm:text-sm">
+                <li>
+                  <Link href="/blog/how-to-prepare-for-math-competitions-complete-guide" prefetch={true} className="text-fg hover:text-accent font-medium transition-colors">
+                    → How to Prepare for Math Competitions — Complete Guide
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/mathematical-competitions-in-chennai-complete-guide" prefetch={true} className="text-fg hover:text-accent font-medium transition-colors">
+                    → Mathematical Competitions in Chennai — Complete Guide
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/best-resources-for-mathematics-learning-and-competition-prep" prefetch={true} className="text-fg hover:text-accent font-medium transition-colors">
+                    → Best Resources for Mathematics Learning & Prep
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/mathematics-problem-solving-techniques-and-tricks" prefetch={true} className="text-fg hover:text-accent font-medium transition-colors">
+                    → 7 Mathematics Problem-Solving Heuristics & Tricks
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <Link href="/blog" prefetch={true} className="btn-ghost !px-4 !py-2 text-xs">
+                Browse All 15 Articles
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

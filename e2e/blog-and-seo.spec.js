@@ -120,4 +120,43 @@ test.describe('Blog Architecture, Schema Markup & Phase 1/2 SEO Checks', () => {
     const oldRes = await request.get('/google81c09b924edbe299.html');
     expect(oldRes.status()).toBe(404);
   });
+
+  test('rectifies GSC 404/thin indexing issues: permanent redirects, enriched event/contact/gallery content, and /api/newsletter', async ({ page, request }) => {
+    // Legacy retired route redirects permanently to /events rather than 404
+    const liveRes = await request.get('/live', { maxRedirects: 0 });
+    expect([301, 308]).toContain(liveRes.status());
+    expect(liveRes.headers()['location']).toContain('/events');
+
+    const joinRes = await request.get('/join', { maxRedirects: 0 });
+    expect([301, 308]).toContain(joinRes.status());
+    expect(joinRes.headers()['location']).toContain('/contact');
+
+    // Hardened /api/newsletter endpoint rejects GET (405) and accepts valid POST with noindex
+    const nlGet = await request.get('/api/newsletter');
+    expect(nlGet.status()).toBe(405);
+
+    const nlPost = await request.post('/api/newsletter', {
+      data: { email: 'verify@ritchennai.edu.in', source: 'e2e' },
+    });
+    expect(nlPost.status()).toBe(200);
+    expect(nlPost.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    expect((await nlPost.json()).ok).toBe(true);
+
+    // Event detail pages have substantial content (>300 words) & valid Event offers schema
+    await page.goto('/events/shinka-2026', { waitUntil: 'domcontentloaded' });
+    const eventText = await page.locator('main').innerText();
+    expect(eventText.trim().split(/\s+/).length).toBeGreaterThan(280);
+    const eventSchemas = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+      els.map((el) => JSON.parse(el.textContent || '{}'))
+    );
+    const evSchema = eventSchemas.find((s) => s['@type'] === 'Event');
+    expect(evSchema?.offers?.price).toBe('0');
+
+    // Contact & Gallery pages also avoid thin-page classification
+    for (const path of ['/contact', '/gallery']) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const txt = await page.locator('main').innerText();
+      expect(txt.trim().split(/\s+/).length, `Expected substantial body content on ${path}`).toBeGreaterThan(180);
+    }
+  });
 });

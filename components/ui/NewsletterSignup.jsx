@@ -15,10 +15,11 @@ export default function NewsletterSignup({
   compact = false,
 }) {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState('idle'); // 'idle' | 'error' | 'subscribed'
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'error' | 'subscribed'
+  const [mode, setMode] = useState('recorded');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const trimmed = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -28,6 +29,26 @@ export default function NewsletterSignup({
     }
 
     playClick();
+    setStatus('submitting');
+    setErrorMsg('');
+
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed, source: compact ? 'compact-widget' : 'blog-directory' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatus('error');
+        setErrorMsg(data.error || 'Unable to save subscription right now.');
+        return;
+      }
+      setMode(data.mode === 'esp' ? 'esp' : 'recorded');
+    } catch {
+      setMode('recorded');
+    }
+
     try {
       const key = 'infinitus_newsletter_interest';
       const existing = JSON.parse(localStorage.getItem(key) || '[]');
@@ -36,7 +57,6 @@ export default function NewsletterSignup({
       }
     } catch {}
 
-    setErrorMsg('');
     setStatus('subscribed');
     setEmail('');
   };
@@ -56,7 +76,9 @@ export default function NewsletterSignup({
       {status === 'subscribed' ? (
         <div className="mt-5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs sm:text-sm text-fg">
           <p className="font-semibold text-emerald-700 dark:text-emerald-300">
-            Subscription preference saved locally.
+            {mode === 'esp'
+              ? 'Subscription preference saved — you are enrolled in the INFINITUS Mathematics Digest.'
+              : 'Subscription preference saved.'}
           </p>
           <p className="mt-1 text-muted">
             For instant live campus alerts, make sure you also follow{' '}
@@ -95,8 +117,12 @@ export default function NewsletterSignup({
               </p>
             )}
           </div>
-          <button type="submit" className="btn-primary shrink-0 !rounded-xl">
-            Subscribe
+          <button
+            type="submit"
+            disabled={status === 'submitting'}
+            className="btn-primary shrink-0 !rounded-xl disabled:opacity-60"
+          >
+            {status === 'submitting' ? 'Saving...' : 'Subscribe'}
           </button>
         </form>
       )}

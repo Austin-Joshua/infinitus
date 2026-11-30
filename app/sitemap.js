@@ -11,42 +11,48 @@ export default async function sitemap() {
   const events = await getEvents();
   const newestDate = events.length > 0 && events[0].eventDate ? new Date(events[0].eventDate) : undefined;
 
+  const staticLastModified = newestDate || new Date('2026-11-30');
+
   const staticPages = [
     {
       url: SITE.url,
-      lastModified: newestDate,
+      lastModified: staticLastModified,
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
       url: `${SITE.url}/events`,
-      lastModified: newestDate,
+      lastModified: staticLastModified,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${SITE.url}/blog`,
-      lastModified: newestDate,
+      lastModified: staticLastModified,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${SITE.url}/about`,
+      lastModified: staticLastModified,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${SITE.url}/team`,
+      lastModified: staticLastModified,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${SITE.url}/gallery`,
+      lastModified: staticLastModified,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${SITE.url}/contact`,
+      lastModified: staticLastModified,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
