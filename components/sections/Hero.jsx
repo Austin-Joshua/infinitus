@@ -117,13 +117,11 @@ export default function Hero({ stats = [] }) {
           </div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35, ease: EASE.out }}
+            {...rise(0.7)}
             style={{ y: isMobile ? 0 : figureY }}
-            className="flex items-center justify-center max-w-xl lg:max-w-none w-full min-w-0"
+            className="w-full min-w-0 max-w-xl lg:max-w-none mx-auto lg:mx-0 flex items-center justify-center"
           >
-            <HeroMathCanvas className="w-full min-w-0" />
+            <HeroMathCanvas />
           </motion.div>
         </div>
 
