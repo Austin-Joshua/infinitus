@@ -14,16 +14,26 @@ import { galleryPhotos } from '@/components/sections/GallerySection';
 import { getMembers } from '@/lib/members';
 import { getEvents } from '@/lib/events';
 import { ARTICLE_SUMMARIES } from '@/lib/blog';
-import { COPY } from '@/lib/site';
-import { pageMetadata, breadcrumbJsonLd } from '@/lib/seo';
+import { CLUB_NAME, COPY } from '@/lib/site';
+import { absoluteUrl, pageMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 
 export const metadata = pageMetadata({
   title: COPY.pages.home.title,
   absoluteTitle: true,
   description: COPY.pages.home.description,
+  ogTitle: `${CLUB_NAME} — Mathematics Club`,
+  ogDescription: 'Official website of INFINITUS, the Mathematics Club of RIT Chennai.',
   path: '/',
 });
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: CLUB_NAME,
+  alternateName: ['INFINITUS Mathematics Club', 'INFINITUS RIT'],
+  url: absoluteUrl('/'),
+};
 
 const homeBreadcrumbs = breadcrumbJsonLd([{ name: 'Home', path: '/' }]);
 
@@ -42,6 +52,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={websiteJsonLd} />
       <JsonLd data={homeBreadcrumbs} />
       <Hero stats={stats} />
       <KeywordMarquee />

@@ -104,28 +104,47 @@ const initScript = `
 `;
 
 export const metadata = {
-  metadataBase: new URL(SITE.url),
+  metadataBase: new URL(absoluteUrl('/')),
   title: {
     default: SITE.title,
     template: SITE.titleTemplate,
   },
   description: SITE.description,
+  applicationName: CLUB_NAME,
   authors: [{ name: CLUB_NAME }],
   creator: CLUB_NAME,
   publisher: COLLEGE_NAME,
   category: 'education',
+  icons: {
+    icon: [
+      { url: '/brand/icon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/brand/icon-96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
-    title: SITE.title,
-    description: SITE.description,
-    url: SITE.url,
+    title: `${CLUB_NAME} — Mathematics Club`,
+    description: 'Official website of INFINITUS, the Mathematics Club of RIT Chennai.',
+    url: absoluteUrl('/'),
     type: 'website',
     locale: SITE.locale,
     siteName: CLUB_NAME,
+    images: [
+      {
+        url: absoluteUrl('/opengraph-image'),
+        width: 1200,
+        height: 630,
+        alt: `${CLUB_NAME} — Mathematics Club of ${COLLEGE_NAME}`,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: SITE.title,
-    description: SITE.description,
+    title: `${CLUB_NAME} — Mathematics Club`,
+    description: 'Official website of INFINITUS, the Mathematics Club of RIT Chennai.',
+    images: [absoluteUrl('/opengraph-image')],
   },
   robots: {
     index: true,
@@ -151,21 +170,6 @@ export const viewport = {
   ],
 };
 
-const websiteJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: CLUB_NAME,
-  alternateName: [
-    'INFINITUS RIT',
-    'INFINITUS Club',
-    'RIT Mathematics Club',
-    'INFINITUS Mathematics Club',
-    'Rajalakshmi Institute of Technology Mathematics Club',
-  ],
-  url: SITE.url,
-  description: SITE.description,
-};
-
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': ['Organization', 'EducationalOrganization'],
@@ -178,7 +182,7 @@ const organizationJsonLd = {
     'INFINITUS Mathematics Club',
     'Rajalakshmi Institute of Technology Mathematics Club',
   ],
-  url: SITE.url,
+  url: absoluteUrl('/'),
   logo: absoluteUrl('/icon.png'),
   image: absoluteUrl('/opengraph-image'),
   foundingDate: '2023',
@@ -238,7 +242,6 @@ export default async function RootLayout({ children }) {
     >
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: initScript }} />
-        <JsonLd data={websiteJsonLd} nonce={nonce} />
         <JsonLd data={organizationJsonLd} nonce={nonce} />
         <JsonLd data={siteNavBreadcrumbs} nonce={nonce} />
         <noscript>

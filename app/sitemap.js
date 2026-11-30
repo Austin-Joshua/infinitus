@@ -1,4 +1,5 @@
 import { SITE } from '@/lib/site';
+import { absoluteUrl } from '@/lib/seo';
 import { getEvents } from '@/lib/events';
 import { ARTICLES } from '@/lib/blog';
 import { eventHref } from '@/lib/format';
@@ -15,7 +16,7 @@ export default async function sitemap() {
 
   const staticPages = [
     {
-      url: SITE.url,
+      url: absoluteUrl('/'),
       lastModified: staticLastModified,
       changeFrequency: 'weekly',
       priority: 1.0,

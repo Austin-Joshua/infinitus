@@ -94,3 +94,17 @@ The website now exposes a rate-limited, hardened intake route at `POST /api/news
 
 Share via WhatsApp / event feedback closes once Google Business Profile is verified:
 > *"Thanks for participating in today’s INFINITUS session at RIT Chennai! If you enjoyed the event or learned something new, please leave a quick review on our Google profile [GMB Review Link] and subscribe to our Mathematics Digest at https://infinitus-seven.vercel.app/blog."*
+
+---
+
+## 7. Google Search Console Reprocessing Checklist (Site Name & Favicon Update)
+
+After deploying the production build containing the `<head>` blocking metadata fix, homepage `WebSite` schema, and `48×48` / `96×96` / `192×192` / `512×512` favicons:
+
+1. Verify property ownership via `/google2a39299a494a8746.html` in Google Search Console.
+2. Submit `https://infinitus-seven.vercel.app/sitemap.xml`.
+3. Open **URL Inspection** for `https://infinitus-seven.vercel.app/` → click **Test Live URL** → confirm canonical is `https://infinitus-seven.vercel.app/` and click **Request Indexing**.
+4. Open **URL Inspection** for `https://infinitus-seven.vercel.app/about` → click **Test Live URL** → click **Request Indexing**.
+5. Validate fixed 404/non-indexed reports under **Indexing → Pages**.
+6. Monitor Google Search results over the following days/weeks for Google to refresh the selected site name (**INFINITUS**) and icon (**INFINITUS** crest). *(Google controls reprocessing frequency and display timing independently.)*
+

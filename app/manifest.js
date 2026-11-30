@@ -11,8 +11,18 @@ export default function manifest() {
     theme_color: '#090A10',
     icons: [
       {
+        src: '/brand/icon-48.png',
+        sizes: '48x48',
+        type: 'image/png',
+      },
+      {
         src: '/icon.png',
-        sizes: '32x32',
+        sizes: '96x96',
+        type: 'image/png',
+      },
+      {
+        src: '/brand/icon-96.png',
+        sizes: '96x96',
         type: 'image/png',
       },
       {

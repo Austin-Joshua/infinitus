@@ -41,6 +41,9 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   devIndicators: false,
+  // Ensure Next.js 15 emits complete <title>, meta, canonical, JSON-LD, and <link rel="icon"> inside <head>
+  // for all crawlers (including Googlebot) instead of streaming metadata at the end of <body>.
+  htmlLimitedBots: /.*/,
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [

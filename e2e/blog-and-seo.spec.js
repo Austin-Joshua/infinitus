@@ -159,4 +159,58 @@ test.describe('Blog Architecture, Schema Markup & Phase 1/2 SEO Checks', () => {
       expect(txt.trim().split(/\s+/).length, `Expected substantial body content on ${path}`).toBeGreaterThan(180);
     }
   });
+
+  test('renders INFINITUS WebSite JSON-LD on homepage only, blocking <head> metadata for crawlers, OG identity, and 48px+ favicons', async ({ request }) => {
+    // Verify Googlebot and standard HTTP clients receive complete metadata INSIDE <head> (no body streaming)
+    const homeRes = await request.get('/', {
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' },
+    });
+    expect(homeRes.status()).toBe(200);
+    const homeHtml = await homeRes.text();
+    const headEnd = homeHtml.indexOf('</head>');
+    expect(headEnd).toBeGreaterThan(0);
+    const headHtml = homeHtml.slice(0, headEnd);
+
+    expect(headHtml).toContain('<title>INFINITUS — Mathematics Club | RIT Chennai</title>');
+    expect(headHtml).toContain('<meta property="og:site_name" content="INFINITUS"');
+    expect(headHtml).toContain('<meta property="og:title" content="INFINITUS — Mathematics Club"');
+    expect(headHtml).toContain('<meta property="og:description" content="Official website of INFINITUS, the Mathematics Club of RIT Chennai."');
+    expect(headHtml).toContain('<link rel="canonical" href="https://infinitus-seven.vercel.app"');
+    expect(headHtml).toContain('rel="apple-touch-icon" href="/apple-icon.png"');
+    expect(headHtml).toContain('/brand/icon-48.png');
+    expect(headHtml).toContain('/brand/icon-192.png');
+
+    // WebSite schema exists strictly on homepage with exact name/alternateName/url
+    const jsonLdMatches = [...homeHtml.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+    const parsedSchemas = jsonLdMatches.map((m) => JSON.parse(m[1]));
+    const webSiteSchemas = parsedSchemas.filter((s) => s['@type'] === 'WebSite');
+    expect(webSiteSchemas).toHaveLength(1);
+    expect(webSiteSchemas[0].name).toBe('INFINITUS');
+    expect(webSiteSchemas[0].alternateName).toEqual(['INFINITUS Mathematics Club', 'INFINITUS RIT']);
+    expect(webSiteSchemas[0].url).toBe('https://infinitus-seven.vercel.app/');
+
+    // Subpages must NOT emit duplicate WebSite entities
+    const aboutRes = await request.get('/about');
+    const aboutHtml = await aboutRes.text();
+    const aboutSchemas = [...aboutHtml.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    expect(aboutSchemas.some((s) => s['@type'] === 'WebSite')).toBe(false);
+    expect(aboutHtml.slice(0, aboutHtml.indexOf('</head>'))).toContain('<meta property="og:site_name" content="INFINITUS"');
+
+    // Verify all favicon and application icon endpoints return 200 with valid image MIME types
+    const iconChecks = [
+      { path: '/favicon.ico', mime: 'image/' },
+      { path: '/icon.png', mime: 'image/png' },
+      { path: '/apple-icon.png', mime: 'image/png' },
+      { path: '/brand/favicon.png', mime: 'image/png' },
+      { path: '/brand/icon-48.png', mime: 'image/png' },
+      { path: '/brand/icon-96.png', mime: 'image/png' },
+      { path: '/brand/icon-192.png', mime: 'image/png' },
+      { path: '/brand/icon-512.png', mime: 'image/png' },
+    ];
+    for (const ic of iconChecks) {
+      const r = await request.get(ic.path);
+      expect(r.status(), `Expected 200 for ${ic.path}`).toBe(200);
+      expect(r.headers()['content-type'], `Expected ${ic.mime} for ${ic.path}`).toContain(ic.mime);
+    }
+  });
 });
