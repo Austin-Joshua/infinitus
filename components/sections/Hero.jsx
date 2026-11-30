@@ -17,7 +17,6 @@ export default function Hero({ stats = [] }) {
   const figureY = useTransform(scrollYProgress, [0, 1], ['0%', '-12%']);
 
   const handlePointerMove = (e) => {
-    if (e.pointerType === 'touch') return;
     const rect = ref.current?.getBoundingClientRect();
     if (!rect) return;
     setCursorFlux({
