@@ -195,23 +195,7 @@ export default function HeroMathCanvas({ className = '' }) {
     }
 
     s.fourierTime = 0;
-    // Pre-seed a partial dynamic trail (~140 points) ending at t = 0
-    // so the curve begins in the active process of being drawn by the epicycles
     s.fourierPath = [];
-    const harmonics = s.dftHarmonics || [];
-    const preCount = 140;
-    for (let i = 0; i <= preCount; i++) {
-      const t = (i / preCount) * Math.PI * 1.25 - Math.PI * 1.25;
-      let px = 0;
-      let py = 0;
-      for (let k = 0; k < Math.min(harmonics.length, 12); k++) {
-        const h = harmonics[k];
-        const theta = h.freq * t + h.phase;
-        px += h.amp * Math.cos(theta);
-        py += h.amp * Math.sin(theta);
-      }
-      s.fourierPath.push({ rx: px, ry: py });
-    }
 
     // Initialize 32 subtle quantum stardust particles streaming along the Lemniscate
     s.fourierParticles = [];
@@ -453,8 +437,7 @@ export default function HeroMathCanvas({ className = '' }) {
           let epY = cy;
 
           // Draw Fourier epicycles
-          const maxHarmonics = Math.min(harmonics.length, 12);
-          for (let i = 0; i < maxHarmonics; i++) {
+          for (let i = 0; i < harmonics.length; i++) {
             const h = harmonics[i];
             const prevX = epX;
             const prevY = epY;
@@ -479,36 +462,26 @@ export default function HeroMathCanvas({ className = '' }) {
             ctx.stroke();
           }
 
-          if (isRunningNow) {
-            // Append current epicycle pen tip to dynamic path
-            s.fourierPath.push({
-              rx: (epX - cx) / fourierScale,
-              ry: (epY - cy) / fourierScale,
-            });
-            if (s.fourierPath.length > 280) {
-              s.fourierPath.shift();
-            }
+          // Full Pristine Infinity Lemniscate Curve — Always complete & symmetrical across both loops
+          ctx.beginPath();
+          for (let i = 0; i <= 256; i++) {
+            const t = (i / 256) * Math.PI * 2;
+            const sn = Math.sin(t);
+            const cs = Math.cos(t);
+            const d = 1 + sn * sn;
+            const gx = cx + (fourierScale * cs) / d;
+            const gy = cy + (fourierScale * sn * cs) / d;
+            if (i === 0) ctx.moveTo(gx, gy);
+            else ctx.lineTo(gx, gy);
           }
-
-          // Dynamic unrolling Fourier path actively drawn by epicycles
-          if (s.fourierPath.length > 1) {
-            ctx.beginPath();
-            for (let i = 0; i < s.fourierPath.length; i++) {
-              const pt = s.fourierPath[i];
-              const px = cx + pt.rx * fourierScale;
-              const py = cy + pt.ry * fourierScale;
-              if (i === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.strokeStyle = primaryColor;
-            ctx.lineWidth = 2.4;
-            ctx.lineJoin = 'round';
-            ctx.lineCap = 'round';
-            ctx.shadowColor = primaryColor;
-            ctx.shadowBlur = isDark ? 8 : 2;
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-          }
+          ctx.strokeStyle = primaryColor;
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.shadowColor = primaryColor;
+          ctx.shadowBlur = isDark ? 8 : 2;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
 
           // Quantum stardust particles flowing along Lemniscate of Bernoulli
           if (s.fourierParticles) {
