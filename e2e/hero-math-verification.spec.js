@@ -11,7 +11,7 @@ test.describe('Hero Math & Alignment Suite', () => {
 
     for (const vp of mobileViewports) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto('/');
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('canvas');
       await page.waitForTimeout(300);
 

@@ -1,4 +1,5 @@
 import PageHeader from '@/components/layout/PageHeader';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import GallerySection, { galleryPhotos } from '@/components/sections/GallerySection';
 import { getEvents } from '@/lib/events';
 import { COPY, pageById } from '@/lib/site';
@@ -9,6 +10,7 @@ export const revalidate = 60;
 
 export const metadata = pageMetadata({
   title: COPY.pages.gallery.title,
+  absoluteTitle: true,
   description: COPY.pages.gallery.description,
   path: '/gallery',
 });
@@ -36,7 +38,19 @@ export default async function GalleryPage() {
     <>
       <JsonLd data={breadcrumbs} />
       <JsonLd data={galleryJsonLd} />
-      <PageHeader label={page.navLabel} title={COPY.gallery.heading} />
+      <PageHeader
+        label={page.navLabel}
+        title="INFINITUS Gallery — Event Highlights & Memories"
+        intro="Visual chronicles from mathematical olympiads, Scilab labs, Pi Day sprints, SHINKA championships, and campus celebrations at Rajalakshmi Institute of Technology, Chennai."
+      >
+        <Breadcrumbs
+          className="mt-2"
+          items={[
+            { name: 'Home', href: '/' },
+            { name: 'Gallery' },
+          ]}
+        />
+      </PageHeader>
       <GallerySection events={events} />
     </>
   );

@@ -770,7 +770,7 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
                 <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-md border border-fg/10 bg-bg">
                   <Image
                     src={activeEvent.coverImageUrl}
-                    alt={activeEvent.title}
+                    alt={`${activeEvent.title} — INFINITUS mathematics event preview poster`}
                     fill
                     sizes="44px"
                     className="object-cover object-top"

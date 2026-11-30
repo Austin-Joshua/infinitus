@@ -121,6 +121,32 @@ export default function EventsSection({ events }) {
             </Reveal>
           </div>
         )}
+
+        {/* Contextual Preparation & Event Guides */}
+        <div className="mt-14 card rounded-2xl border border-fg/15 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">
+              Prepare & Compete
+            </p>
+            <h2 className="mt-1 font-heading text-xl sm:text-2xl font-bold text-fg">
+              Guides to Winning Campus Contests at RIT Chennai
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+              Explore round formats, 8-week olympiad study schedules, Scilab practice workshops, and highlights from flagship championships like SHINKA — Strikers 2026.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link href="/blog/how-to-prepare-for-math-competitions-complete-guide" prefetch={true} className="btn-primary !px-4 !py-2 text-xs">
+              Competition Prep Guide
+            </Link>
+            <Link href="/blog/infinitus-events-competitions-and-workshops-explained" prefetch={true} className="btn-ghost !px-4 !py-2 text-xs">
+              Formats Explained
+            </Link>
+            <Link href="/blog/event-report-shinka-strikers-2026" prefetch={true} className="btn-ghost !px-4 !py-2 text-xs">
+              SHINKA 2026 Report
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );

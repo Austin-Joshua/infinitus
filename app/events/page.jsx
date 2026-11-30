@@ -1,4 +1,5 @@
 import PageHeader from '@/components/layout/PageHeader';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import EventsSection from '@/components/sections/EventsSection';
 import { getEvents } from '@/lib/events';
 import { COPY, pageById } from '@/lib/site';
@@ -10,6 +11,7 @@ export const revalidate = 60;
 
 export const metadata = pageMetadata({
   title: COPY.pages.events.title,
+  absoluteTitle: true,
   description: COPY.pages.events.description,
   path: '/events',
 });
@@ -40,7 +42,19 @@ export default async function EventsPage() {
     <>
       <JsonLd data={breadcrumbs} />
       <JsonLd data={eventsJsonLd} />
-      <PageHeader label={page.navLabel} title={COPY.events.heading} />
+      <PageHeader
+        label={page.navLabel}
+        title="INFINITUS Events — Competitions & Workshops at RIT"
+        intro="Explore over 47 mathematical olympiads, computational workshops, logic sprints, and regional championships hosted by INFINITUS at Rajalakshmi Institute of Technology, Chennai."
+      >
+        <Breadcrumbs
+          className="mt-2"
+          items={[
+            { name: 'Home', href: '/' },
+            { name: 'Events' },
+          ]}
+        />
+      </PageHeader>
       <EventsSection events={events} />
     </>
   );

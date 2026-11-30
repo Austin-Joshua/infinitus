@@ -1,10 +1,11 @@
 import { SITE } from '@/lib/site';
 import { getEvents } from '@/lib/events';
+import { ARTICLES } from '@/lib/blog';
 import { eventHref } from '@/lib/format';
 
 /**
  * Dynamic XML sitemap generator.
- * Uses real event dates for lastModified; omits lastModified on static content pages without reliable dates.
+ * Covers core pages, all dynamic event pages, blog hub, and all published blog articles.
  */
 export default async function sitemap() {
   const events = await getEvents();
@@ -24,10 +25,10 @@ export default async function sitemap() {
       priority: 0.9,
     },
     {
-      url: `${SITE.url}/gallery`,
+      url: `${SITE.url}/blog`,
       lastModified: newestDate,
-      changeFrequency: 'monthly',
-      priority: 0.7,
+      changeFrequency: 'weekly',
+      priority: 0.9,
     },
     {
       url: `${SITE.url}/about`,
@@ -38,6 +39,11 @@ export default async function sitemap() {
       url: `${SITE.url}/team`,
       changeFrequency: 'monthly',
       priority: 0.8,
+    },
+    {
+      url: `${SITE.url}/gallery`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
     },
     {
       url: `${SITE.url}/contact`,
@@ -58,5 +64,12 @@ export default async function sitemap() {
     return entry;
   });
 
-  return [...staticPages, ...eventPages];
+  const blogPages = ARTICLES.map((article) => ({
+    url: `${SITE.url}/blog/${encodeURIComponent(article.slug)}`,
+    lastModified: new Date(article.updatedAt || article.publishedAt),
+    changeFrequency: 'monthly',
+    priority: 0.75,
+  }));
+
+  return [...staticPages, ...blogPages, ...eventPages];
 }

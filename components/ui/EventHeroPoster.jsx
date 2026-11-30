@@ -184,7 +184,7 @@ export default function EventHeroPoster({ event, allPhotos = [] }) {
           >
             <Image
               src={event.coverImageUrl}
-              alt={`${event.title} poster`}
+              alt={`${event.title} — Official INFINITUS mathematics event poster at RIT Chennai`}
               fill
               priority
               sizes="(min-width: 1280px) 35vw, (min-width: 1024px) 45vw, 100vw"

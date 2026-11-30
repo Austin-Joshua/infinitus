@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { eventHref } from '@/components/ui/EventCard';
 import EventHeroPoster from '@/components/ui/EventHeroPoster';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import GalleryGrid from '@/components/ui/GalleryGrid';
 import JsonLd from '@/components/seo/JsonLd';
 import AddToCalendarMenu from '@/components/ui/AddToCalendarMenu';
@@ -69,7 +70,7 @@ export default async function EventPage({ params }) {
     width: 1080,
     height: 1350,
     caption: `${event.title} — Photo ${i + 1}`,
-    alt: `${event.title} event photograph ${i + 1}`,
+    alt: `INFINITUS members participating in ${event.title} at RIT Chennai — highlight ${i + 1}`,
     date: formattedDate,
   }));
   const allPhotos = [
@@ -80,6 +81,7 @@ export default async function EventPage({ params }) {
             width: 1080,
             height: 1350,
             caption: `${event.title} — Official Poster`,
+            alt: `${event.title} — Official INFINITUS mathematics event poster at RIT Chennai`,
             date: formattedDate,
           },
         ]
@@ -99,6 +101,7 @@ export default async function EventPage({ params }) {
     description: event.description,
     startDate: event.eventDate,
     endDate: event.endDate || event.eventDate,
+    isAccessibleForFree: true,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: isOnline
       ? 'https://schema.org/OnlineEventAttendanceMode'
@@ -111,7 +114,7 @@ export default async function EventPage({ params }) {
       : {
           '@type': 'Place',
           name: event.venue || 'Rajalakshmi Institute of Technology',
-          ...(SITE.address ? { address: SITE.address } : {}),
+          address: SITE.address,
         },
     image: event.coverImageUrl ? absoluteUrl(event.coverImageUrl) : absoluteUrl('/opengraph-image'),
     url: absoluteUrl(`/events/${encodeURIComponent(event.id)}`),
@@ -134,13 +137,22 @@ export default async function EventPage({ params }) {
         <JsonLd data={eventJsonLd} />
         <JsonLd data={breadcrumbs} />
         <div className="container-x">
-          <Link
-            href="/events"
-            prefetch={true}
-            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent hover:underline"
-          >
-            ← Back to events
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Breadcrumbs
+              items={[
+                { name: 'Home', href: '/' },
+                { name: 'Events', href: '/events' },
+                { name: event.title },
+              ]}
+            />
+            <Link
+              href="/events"
+              prefetch={true}
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent hover:underline"
+            >
+              All events
+            </Link>
+          </div>
 
           <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20 xl:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
             <div className="lg:sticky lg:top-24 lg:self-start">
@@ -285,7 +297,26 @@ export default async function EventPage({ params }) {
             </div>
           )}
 
-          <nav aria-label="Adjacent events" className="mt-16 grid grid-cols-1 border-t border-fg/15 sm:grid-cols-2">
+          <div className="mt-14 card rounded-2xl border border-fg/15 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-fg">
+                Want to Prepare for Upcoming Contests?
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-muted">
+                Read our competition prep blueprint, heuristics guide, and official event format breakdowns.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <Link href="/blog/how-to-prepare-for-math-competitions-complete-guide" prefetch={true} className="btn-primary !px-4 !py-2 text-xs">
+                Prep Guide
+              </Link>
+              <Link href="/blog" prefetch={true} className="btn-ghost !px-4 !py-2 text-xs">
+                Explore Blog
+              </Link>
+            </div>
+          </div>
+
+          <nav aria-label="Adjacent events" className="mt-12 grid grid-cols-1 border-t border-fg/15 sm:grid-cols-2">
             <NeighbourLink event={older} label="Previous Event" align="left" />
             <NeighbourLink event={newer} label="Next Event" align="right" />
           </nav>

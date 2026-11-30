@@ -21,7 +21,7 @@ export function EventPoster({ event, sizes, priority = false, className = '', fi
   return (
     <Image
       src={event.coverImageUrl}
-      alt={`${event.title} poster`}
+      alt={`${event.title} — Mathematical event poster by INFINITUS RIT Chennai`}
       fill
       sizes={sizes}
       priority={priority}

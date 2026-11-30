@@ -35,8 +35,8 @@ function computeLemniscateDFT(numSamples = 256, scale = 110) {
     dft.push({ freq, amp, phase });
   }
 
-  // Keep significant harmonics sorted by amplitude
-  return dft.filter((e) => e.amp > 0.4).sort((a, b) => b.amp - a.amp);
+  // Keep significant harmonics sorted by amplitude (threshold scaled proportionally so unit-scale DFT keeps all figure-8 terms)
+  return dft.filter((e) => e.amp > scale * 0.0036).sort((a, b) => b.amp - a.amp);
 }
 
 const MODES = [
@@ -103,7 +103,6 @@ export default function HeroMathCanvas({ className = '' }) {
     isDragging: false,
     fourierTime: 0,
     fourierPath: [],
-    fourierParticles: [],
     lorenzParticles: [],
     aizawaParticles: [],
     dftHarmonics: null,
@@ -196,18 +195,6 @@ export default function HeroMathCanvas({ className = '' }) {
 
     s.fourierTime = 0;
     s.fourierPath = [];
-
-    // Initialize 32 subtle quantum stardust particles streaming along the Lemniscate
-    s.fourierParticles = [];
-    for (let i = 0; i < 32; i++) {
-      s.fourierParticles.push({
-        t: (i / 32) * Math.PI * 2,
-        speed: 0.006 + (i % 5) * 0.002,
-        radialOffset: ((i % 5) - 2) * 1.8,
-        size: 1.2 + (i % 3) * 0.5,
-        alpha: 0.35 + (i % 4) * 0.15,
-      });
-    }
   }, []);
 
   // Smooth mode transition with silky cross-dissolve & camera glide
@@ -436,7 +423,7 @@ export default function HeroMathCanvas({ className = '' }) {
           let epX = cx;
           let epY = cy;
 
-          // Draw Fourier epicycles
+          // Draw Fourier epicycles (full harmonic series synthesizing the Lemniscate)
           for (let i = 0; i < harmonics.length; i++) {
             const h = harmonics[i];
             const prevX = epX;
@@ -448,13 +435,13 @@ export default function HeroMathCanvas({ className = '' }) {
 
             // Epicycle orbit circle
             ctx.strokeStyle = faintColor;
-            ctx.lineWidth = 0.8;
+            ctx.lineWidth = 0.75;
             ctx.beginPath();
             ctx.arc(prevX, prevY, radius, 0, Math.PI * 2);
             ctx.stroke();
 
             // Vector radius arm
-            ctx.strokeStyle = isDark ? 'rgba(47, 107, 255, 0.45)' : 'rgba(240, 58, 42, 0.4)';
+            ctx.strokeStyle = isDark ? 'rgba(47, 107, 255, 0.4)' : 'rgba(240, 58, 42, 0.35)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(prevX, prevY);
@@ -462,61 +449,52 @@ export default function HeroMathCanvas({ className = '' }) {
             ctx.stroke();
           }
 
-          // Full Pristine Infinity Lemniscate Curve — Always complete & symmetrical across both loops
-          ctx.beginPath();
-          for (let i = 0; i <= 256; i++) {
-            const t = (i / 256) * Math.PI * 2;
-            const sn = Math.sin(t);
-            const cs = Math.cos(t);
-            const d = 1 + sn * sn;
-            const gx = cx + (fourierScale * cs) / d;
-            const gy = cy + (fourierScale * sn * cs) / d;
-            if (i === 0) ctx.moveTo(gx, gy);
-            else ctx.lineTo(gx, gy);
-          }
-          ctx.strokeStyle = primaryColor;
-          ctx.lineWidth = 2.4;
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'round';
-          ctx.shadowColor = primaryColor;
-          ctx.shadowBlur = isDark ? 8 : 2;
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-
-          // Quantum stardust particles flowing along Lemniscate of Bernoulli
-          if (s.fourierParticles) {
-            for (let p of s.fourierParticles) {
-              if (isRunningNow && !prefersReducedMotion) {
-                p.t += p.speed;
-                if (p.t > Math.PI * 2) p.t -= Math.PI * 2;
+          // Append traced normalized coordinates when running (or static prefill for reduced motion)
+          if (prefersReducedMotion && s.fourierPath.length < 200) {
+            s.fourierPath = [];
+            for (let t = 0; t <= Math.PI * 2; t += 0.02) {
+              let px = 0;
+              let py = 0;
+              for (let i = 0; i < harmonics.length; i++) {
+                const h = harmonics[i];
+                const theta = h.freq * t + h.phase;
+                px += h.amp * Math.cos(theta);
+                py += h.amp * Math.sin(theta);
               }
-              const sn = Math.sin(p.t);
-              const cs = Math.cos(p.t);
-              const d = 1 + sn * sn;
-              const bx = (fourierScale * cs) / d;
-              const by = (fourierScale * sn * cs) / d;
-              const angle = Math.atan2(by, bx) + Math.PI / 2;
-              const px = cx + bx + Math.cos(angle) * p.radialOffset;
-              const py = cy + by + Math.sin(angle) * p.radialOffset;
-
-              ctx.fillStyle = isDark
-                ? `rgba(79, 138, 255, ${p.alpha})`
-                : `rgba(27, 51, 80, ${p.alpha * 0.75})`;
-              ctx.beginPath();
-              ctx.arc(px, py, p.size, 0, Math.PI * 2);
-              ctx.fill();
+              s.fourierPath.push({ rx: px, ry: py });
             }
+          } else if (isRunningNow && fourierScale > 0) {
+            s.fourierPath.push({
+              rx: (epX - cx) / fourierScale,
+              ry: (epY - cy) / fourierScale,
+            });
+            if (s.fourierPath.length > 320) s.fourierPath.shift();
           }
 
-          // Vibrant Tracing Pen Tip with glowing halo at epicycle end
-          ctx.fillStyle = isDark ? 'rgba(47, 107, 255, 0.3)' : 'rgba(240, 58, 42, 0.25)';
-          ctx.beginPath();
-          ctx.arc(epX, epY, 6.5, 0, Math.PI * 2);
-          ctx.fill();
+          // Draw continuous traced infinity curve behind the epicycle pen head
+          if (s.fourierPath.length > 2) {
+            ctx.beginPath();
+            for (let i = 0; i < s.fourierPath.length; i++) {
+              const pt = s.fourierPath[i];
+              const px = cx + pt.rx * fourierScale;
+              const py = cy + pt.ry * fourierScale;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = 2.2;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.shadowColor = primaryColor;
+            ctx.shadowBlur = isDark ? 8 : 2;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
 
+          // Tracing pen head
           ctx.fillStyle = secondaryColor;
           ctx.beginPath();
-          ctx.arc(epX, epY, 3.8, 0, Math.PI * 2);
+          ctx.arc(epX, epY, 3.5, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.restore();
@@ -689,7 +667,7 @@ export default function HeroMathCanvas({ className = '' }) {
 
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
 
     // Unlock iOS Safari gyroscope on first touch
     if (
@@ -711,7 +689,7 @@ export default function HeroMathCanvas({ className = '' }) {
           };
           window.addEventListener('deviceorientation', handleOrientation, { passive: true });
         }
-      } catch {}
+      } catch { }
     }
   };
 
@@ -734,7 +712,7 @@ export default function HeroMathCanvas({ className = '' }) {
     setIsInteracting(false);
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
   };
 
   const handleReset = () => {
@@ -766,11 +744,10 @@ export default function HeroMathCanvas({ className = '' }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSwitchMode(m.id)}
-                className={`px-2 py-1 text-[10.5px] sm:text-xs font-mono rounded-lg transition-all whitespace-nowrap active:scale-95 shrink-0 ${
-                  isActive
-                    ? 'bg-accent text-btn-fg font-semibold shadow-sm'
-                    : 'text-muted hover:text-fg hover:bg-fg/5'
-                }`}
+                className={`px-2 py-1 text-[10.5px] sm:text-xs font-mono rounded-lg transition-all whitespace-nowrap active:scale-95 shrink-0 ${isActive
+                  ? 'bg-accent text-btn-fg font-semibold shadow-sm'
+                  : 'text-muted hover:text-fg hover:bg-fg/5'
+                  }`}
               >
                 {m.name}
               </button>
@@ -823,13 +800,12 @@ export default function HeroMathCanvas({ className = '' }) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className={`w-full h-full block ${
-            mode === 'fourier'
-              ? 'cursor-default touch-auto'
-              : isInteracting
+          className={`w-full h-full block ${mode === 'fourier'
+            ? 'cursor-default touch-auto'
+            : isInteracting
               ? 'cursor-grabbing touch-none'
               : 'cursor-grab touch-none'
-          }`}
+            }`}
           aria-hidden="true"
         />
 

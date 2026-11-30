@@ -257,7 +257,14 @@ export function Avatar({ name, photoUrl, role, className = '' }) {
   if (photoUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={photoUrl} alt={name} className={`h-full w-full object-cover ${className}`} loading="lazy" />
+      <img
+        src={photoUrl}
+        alt={`${name}${role ? `, ${role}` : ''} at INFINITUS Math Club 2026-27`}
+        width={96}
+        height={96}
+        className={`h-full w-full object-cover ${className}`}
+        loading="lazy"
+      />
     );
   }
 
@@ -677,7 +684,7 @@ export default function MemberCard({ member, onOpen }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={member.posterUrl}
-                    alt={`${member.name} poster`}
+                    alt={`${member.name}, ${member.role} at INFINITUS Math Club 2026-27 poster`}
                     width={240}
                     height={309}
                     className="h-full w-full object-contain transition-transform duration-200 group-hover/poster:scale-105"

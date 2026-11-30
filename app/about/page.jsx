@@ -5,6 +5,7 @@ import JsonLd from '@/components/seo/JsonLd';
 
 export const metadata = pageMetadata({
   title: COPY.pages.about.title,
+  absoluteTitle: true,
   description: COPY.pages.about.description,
   path: '/about',
 });

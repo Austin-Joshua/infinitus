@@ -1,6 +1,8 @@
 import Hero from '@/components/sections/Hero';
 import {
   CtaBand,
+  HomeAbout,
+  HomeBlog,
   HomeEvents,
   HomeExplore,
   HomeGallery,
@@ -11,13 +13,15 @@ import {
 import { galleryPhotos } from '@/components/sections/GallerySection';
 import { getMembers } from '@/lib/members';
 import { getEvents } from '@/lib/events';
-import { SITE, CLUB_NAME, COLLEGE_NAME } from '@/lib/site';
+import { ARTICLE_SUMMARIES } from '@/lib/blog';
+import { COPY } from '@/lib/site';
 import { pageMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 
 export const metadata = pageMetadata({
-  title: `${CLUB_NAME} — Mathematics Club | ${COLLEGE_NAME}`,
-  description: SITE.description,
+  title: COPY.pages.home.title,
+  absoluteTitle: true,
+  description: COPY.pages.home.description,
   path: '/',
 });
 
@@ -41,9 +45,11 @@ export default async function Home() {
       <JsonLd data={homeBreadcrumbs} />
       <Hero stats={stats} />
       <KeywordMarquee />
+      <HomeAbout />
       <HomeExplore />
       <HomeEvents events={events} />
       <HomeTeam members={members} />
+      <HomeBlog posts={ARTICLE_SUMMARIES.slice(0, 3)} />
       <HomeGallery photos={galleryPhotos(events)} />
       <HomeInstagram />
       <CtaBand />

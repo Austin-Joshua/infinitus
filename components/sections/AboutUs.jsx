@@ -1,4 +1,7 @@
+import Link from 'next/link';
 import { COPY, SOCIAL } from '@/lib/site';
+import { EVENTS, MEMBERS } from '@/lib/data';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import Reveal, { Stagger, StaggerItem } from '@/components/ui/Reveal';
 import SplitText from '@/components/ui/SplitText';
 import MathHistoryTimeline from '@/components/sections/MathHistoryTimeline';
@@ -7,20 +10,62 @@ import Journey from '@/components/sections/Journey';
 /** Body of the About page: mission statement, what we do, and the timeline. */
 export default function AboutUs() {
   const { about } = COPY;
+  const conductedCount = EVENTS.filter((e) => e.status !== 'upcoming').length;
 
   return (
     <>
       <section id="mission" className="relative overflow-hidden pb-8 pt-20 sm:pb-10 sm:pt-28 scroll-mt-20">
         <div aria-hidden="true" className="graph-paper pointer-events-none absolute inset-0" />
-        <div className="container-x relative grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
-          <h1 className="font-heading text-3xl font-bold leading-[1.15] text-fg sm:text-4xl lg:text-5xl tracking-tight">
-            <SplitText text={about.statement} onView stagger={0.012} />{' '}
-            <SplitText text={about.statementAccent} onView delay={0.04} className="italic text-accent" />
-          </h1>
-          <Reveal delay={0.04} className="space-y-4 self-end text-sm sm:text-base leading-relaxed text-muted">
-            <p className="text-fg/90 font-medium">{about.body}</p>
-            <p>{about.bodySecondary}</p>
-          </Reveal>
+        <div className="container-x relative">
+          <Breadcrumbs
+            className="mb-6"
+            items={[
+              { name: 'Home', href: '/' },
+              { name: 'About' },
+            ]}
+          />
+
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
+            <h1 className="font-heading text-3xl font-bold leading-[1.15] text-fg sm:text-4xl lg:text-5xl tracking-tight">
+              <SplitText text={about.statement} onView stagger={0.012} />{' '}
+              <SplitText text={about.statementAccent} onView delay={0.04} className="italic text-accent" />
+            </h1>
+            <Reveal delay={0.04} className="space-y-4 self-end text-sm sm:text-base leading-relaxed text-muted">
+              <p className="text-fg/90 font-medium">{about.body}</p>
+              <p>{about.bodySecondary}</p>
+              <p>{about.focus}</p>
+            </Reveal>
+          </div>
+
+          {/* Institutional Impact Metrics & Contextual Cross-Links */}
+          <div className="mt-10 card rounded-2xl p-5 sm:p-7 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div className="grid grid-cols-3 gap-4 sm:gap-8">
+              <div>
+                <p className="font-heading text-2xl sm:text-4xl font-bold text-fg tabular-nums">{conductedCount}</p>
+                <p className="mt-1 font-mono text-[11px] sm:text-xs text-muted">Events Hosted</p>
+              </div>
+              <div className="border-l border-fg/10 pl-4 sm:pl-8">
+                <p className="font-heading text-2xl sm:text-4xl font-bold text-fg tabular-nums">{MEMBERS.length}</p>
+                <p className="mt-1 font-mono text-[11px] sm:text-xs text-muted">Core Committee</p>
+              </div>
+              <div className="border-l border-fg/10 pl-4 sm:pl-8">
+                <p className="font-heading text-2xl sm:text-4xl font-bold text-fg tabular-nums">2023</p>
+                <p className="mt-1 font-mono text-[11px] sm:text-xs text-muted">Founded at RIT</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/team" prefetch={true} className="btn-ghost !px-4 !py-2 text-xs">
+                Meet Leadership
+              </Link>
+              <Link href="/events" prefetch={true} className="btn-ghost !px-4 !py-2 text-xs">
+                Explore Events
+              </Link>
+              <Link href="/blog/infinitus-achievements-and-recognition-2024-2026" prefetch={true} className="btn-primary !px-4 !py-2 text-xs">
+                2024–26 Milestones
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

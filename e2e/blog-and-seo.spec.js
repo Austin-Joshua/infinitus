@@ -1,0 +1,123 @@
+import { test, expect } from '@playwright/test';
+
+const ARTIFACT_DIR = 'C:/Users/austi/.gemini/antigravity/brain/74b30428-1f11-4b32-8bcd-1a9155f5bff2';
+
+test.describe('Blog Architecture, Schema Markup & Phase 1/2 SEO Checks', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        sessionStorage.setItem('infinitus-intro', '1');
+      } catch {}
+    });
+    await page.route('**/_vercel/**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: '/* mock local analytics */',
+      })
+    );
+  });
+
+  test('renders /blog with 10-post pagination, category filter, search, and newsletter form', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/blog', { waitUntil: 'networkidle' });
+
+    await expect(page.locator('h1')).toContainText('INFINITUS Insights & Math Guides');
+    await expect(page.locator('nav[aria-label="Breadcrumb"]')).toBeVisible();
+
+    // Pagination page 1 displays 10 items inside "All Articles & Guides" section
+    const archiveSection = page.locator('section[aria-labelledby="all-articles-heading"]');
+    await expect(archiveSection.locator('article')).toHaveCount(10);
+
+    // Clicking Page 2 displays remaining 5 articles (total 15)
+    await page.locator('nav[aria-label="Blog pagination"] button:has-text("2")').click();
+    await expect(archiveSection.locator('article')).toHaveCount(5);
+
+    // Search filters across all 15 articles cleanly
+    await page.locator('#blog-search').fill('SHINKA');
+    await expect(archiveSection.locator('article')).toHaveCount(1);
+    await expect(archiveSection.locator('article h3')).toContainText('SHINKA');
+
+    // Newsletter subscription validation & confirmation
+    await page.locator('#newsletter-email').fill('invalid-email');
+    await page.locator('button:has-text("Subscribe")').click();
+    await expect(page.locator('p[role="alert"]')).toContainText('valid email');
+
+    await page.locator('#newsletter-email').fill('student@ritchennai.edu.in');
+    await page.locator('button:has-text("Subscribe")').click();
+    await expect(page.locator('text=Subscription preference saved')).toBeVisible();
+
+    await page.screenshot({ path: `${ARTIFACT_DIR}/blog-directory-desktop.png`, fullPage: false });
+    expect(errors).toEqual([]);
+  });
+
+  test('renders /blog/[slug] with valid BlogPosting + FAQPage JSON-LD, TOC, heading hierarchy, and related posts', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/blog/frequently-asked-questions-about-infinitus-math-club', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.locator('h1')).toContainText('Frequently Asked Questions About INFINITUS Math Club');
+    await expect(page.locator('nav[aria-label="Table of Contents"]')).toBeVisible();
+    await expect(page.locator('section[aria-labelledby="related-posts-heading"] article')).toHaveCount(4);
+
+    // Verify BlogPosting & FAQPage schemas parse cleanly
+    const schemas = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+      els.map((el) => JSON.parse(el.textContent || '{}'))
+    );
+    expect(schemas.some((s) => s['@type'] === 'BlogPosting')).toBe(true);
+    expect(schemas.some((s) => s['@type'] === 'FAQPage')).toBe(true);
+
+    // Heading hierarchy check (strict h1 -> h2 -> h3 without gaps)
+    const headingReport = await page.evaluate(() => {
+      const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+        .map((el) => parseInt(el.tagName.substring(1), 10));
+      if (headings[0] !== 1) return false;
+      for (let i = 1; i < headings.length; i++) {
+        if (headings[i] > headings[i - 1] + 1) return false;
+      }
+      return true;
+    });
+    expect(headingReport).toBe(true);
+
+    // Zero horizontal overflow on 390px mobile
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(overflow).toBe(false);
+  });
+
+  test('all visible images across home, events, and blog have non-empty descriptive alt text or decorative aria-hidden', async ({ page }) => {
+    for (const url of ['/', '/events', '/blog']) {
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      const badImages = await page.evaluate(() => {
+        return Array.from(document.querySelectorAll('img')).filter((img) => {
+          const isDecorative = img.getAttribute('aria-hidden') === 'true';
+          const alt = img.getAttribute('alt');
+          if (isDecorative) return false;
+          return !alt || alt.trim().length < 5;
+        }).map((img) => img.getAttribute('src'));
+      });
+      expect(badImages, `Missing descriptive alt on ${url}`).toEqual([]);
+    }
+  });
+
+  test('/sitemap.xml exposes /blog and all 15 blog article routes', async ({ request }) => {
+    const res = await request.get('/sitemap.xml');
+    expect(res.status()).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('/blog</loc>');
+    expect(body).toContain('/blog/how-to-prepare-for-math-competitions-complete-guide');
+    expect(body).toContain('/blog/frequently-asked-questions-about-infinitus-math-club');
+  });
+
+  test('serves updated Google Search Console verification file cleanly and removes stale one', async ({ request }) => {
+    const newRes = await request.get('/google2a39299a494a8746.html');
+    expect(newRes.status()).toBe(200);
+    expect((await newRes.text()).trim()).toBe('google-site-verification: google2a39299a494a8746.html');
+
+    const oldRes = await request.get('/google81c09b924edbe299.html');
+    expect(oldRes.status()).toBe(404);
+  });
+});

@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { COPY, SITE, SOCIAL } from '@/lib/site';
+import NewsletterSignup from '@/components/ui/NewsletterSignup';
 import Reveal from '@/components/ui/Reveal';
 
 /**
@@ -120,6 +122,34 @@ export default function ContactSection() {
               />
             </div>
           </Reveal>
+        </div>
+
+        {/* Communication Expectations, Recruitment Guide & FAQ Links */}
+        <div className="mt-12 card rounded-2xl border border-fg/15 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">
+              Collaborations & Responses
+            </p>
+            <h2 className="mt-1 font-heading text-xl sm:text-2xl font-bold text-fg">
+              Questions About Joining, Partnerships, or Upcoming Contests?
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted">
+              Club leadership reviews recruitment applications and collaboration emails within 2–3 academic working days. Inter-collegiate math clubs, school coordinators, and speakers are welcome to write directly to {SITE.contactEmail}.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link href="/blog/frequently-asked-questions-about-infinitus-math-club" prefetch={true} className="btn-ghost !px-4 !py-2 text-xs">
+              Read Club FAQ
+            </Link>
+            <Link href="/blog/how-to-join-infinitus-math-club-at-rit" prefetch={true} className="btn-primary !px-4 !py-2 text-xs">
+              Joining Guide
+            </Link>
+          </div>
+        </div>
+
+        {/* Newsletter Digest Opt-In */}
+        <div className="mt-10">
+          <NewsletterSignup compact />
         </div>
       </div>
     </section>

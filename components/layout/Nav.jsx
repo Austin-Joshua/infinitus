@@ -6,18 +6,23 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   AnimatePresence,
   motion,
+  useMotionValue,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from 'framer-motion';
 import InfinitusLogo from '@/components/brand/InfinitusLogo';
 import RitLogo from '@/components/brand/RitLogo';
+import LiquidMobileNav from '@/components/layout/LiquidMobileNav';
 import { useTheme } from '@/components/ui/ThemeProvider';
+import { useNavigationMotion } from '@/components/ui/NavigationMotionProvider';
 import { playClick, playThemeToggle } from '@/lib/soundEffects';
 import { EASE } from '@/lib/motion';
-import { COPY, NAV_LINKS, SOCIAL } from '@/lib/site';
+import { BLOG_LINK, COPY, NAV_LINKS, SOCIAL } from '@/lib/site';
 
-const MAIN_NAV = NAV_LINKS.filter((link) => link.navVariant !== 'button' && link.id !== 'home');
+const MAIN_NAV = [...NAV_LINKS.filter((link) => link.navVariant !== 'button' && link.id !== 'home'), BLOG_LINK];
 const CONTACT_LINK = NAV_LINKS.find((link) => link.id === 'contact');
 
 function isActive(pathname, href) {
@@ -138,6 +143,24 @@ export default function Nav() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const { isDark, toggleTheme } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
+  const motionCtx = useNavigationMotion();
+  const navigateWithMotion = motionCtx?.navigateWithMotion;
+
+  const fallbackEnergy = useMotionValue(0);
+  const fallbackFocusX = useMotionValue(0.5);
+  const liquidEnergy = motionCtx?.liquidEnergy ?? fallbackEnergy;
+  const liquidFocusX = motionCtx?.liquidFocusX ?? fallbackFocusX;
+
+  const ambientBg = useTransform(
+    [liquidFocusX, liquidEnergy],
+    ([fx, energy]) => {
+      const pct = Math.max(10, Math.min(90, fx * 100));
+      const alpha = (0.14 * energy).toFixed(3);
+      return `radial-gradient(60% 100% at ${pct.toFixed(1)}% 100%, rgba(255, 122, 26, ${alpha}) 0%, transparent 72%)`;
+    }
+  );
+  const progressGlowOpacity = useTransform(liquidEnergy, (e) => Math.min(1, 0.72 + e * 0.28));
 
   const openCommandPalette = () => {
     window.dispatchEvent(new CustomEvent('infinitus:open-command-palette'));
@@ -151,14 +174,32 @@ export default function Nav() {
     setScrolled(y > 16);
   });
 
+  const handleCoordinatedLinkClick = (e, href) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (navigateWithMotion) {
+      e.preventDefault();
+      playClick();
+      navigateWithMotion(href);
+    }
+  };
+
   return (
     <>
+      {/* Coordinated Ambient Bottom Horizon Glow synchronized with Liquid Nav energy */}
+      {!prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 bottom-0 h-36 z-30 md:hidden"
+          style={{ background: ambientBg }}
+        />
+      )}
+
       {/* Scroll Progress Bar at the Top */}
       <motion.div
         aria-hidden="true"
         data-scroll-progress="true"
         className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gradient-to-r from-accent via-sunset to-accent"
-        style={{ scaleX: progress }}
+        style={{ scaleX: progress, opacity: prefersReducedMotion ? 1 : progressGlowOpacity }}
       />
 
       {/* Top Header Bar */}
@@ -173,6 +214,7 @@ export default function Nav() {
           <Link
             href="/"
             prefetch={true}
+            onClick={(e) => handleCoordinatedLinkClick(e, '/')}
             className="group flex items-center gap-2 sm:gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
             aria-label={COPY.brand.homeAriaLabel}
           >
@@ -186,7 +228,7 @@ export default function Nav() {
           </Link>
 
           {/* Desktop Navigation (visible on md screens and above) */}
-          <nav aria-label="Primary" className="hidden items-center gap-1.5 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex rounded-full border border-white/40 dark:border-white/10 bg-[#FAF5EB]/70 dark:bg-[#0B1522]/70 px-1.5 py-1 shadow-[0_6px_22px_rgba(20,36,56,0.06),inset_0_1px_1px_rgba(255,255,255,0.65)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.12)]">
             {MAIN_NAV.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -195,16 +237,19 @@ export default function Nav() {
                   href={item.href}
                   prefetch={true}
                   onPointerEnter={() => router.prefetch(item.href)}
+                  onClick={(e) => handleCoordinatedLinkClick(e, item.href)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
-                    active ? 'text-sunset-orange font-semibold' : 'text-muted hover:text-fg'
+                  className={`relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
+                    active
+                      ? 'text-[#D94E00] dark:text-sunset-orange font-semibold'
+                      : 'text-muted hover:text-fg hover:bg-sunset-orange/5'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="nav-active"
-                      className="absolute inset-0 -z-10 rounded-xl border border-sunset-orange/60 bg-card shadow-sm shadow-sunset-orange/20"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-full border border-sunset-orange/45 bg-gradient-to-b from-sunset-orange/24 via-sunset-orange/12 to-sunset-orange/4 shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.65),0_3px_12px_rgba(255,122,26,0.22)]"
+                      transition={{ type: 'spring', stiffness: 360, damping: 28, mass: 0.9 }}
                     />
                   )}
                   {item.navLabel}
@@ -281,6 +326,7 @@ export default function Nav() {
               <Link
                 href={CONTACT_LINK.href}
                 prefetch={true}
+                onClick={(e) => handleCoordinatedLinkClick(e, CONTACT_LINK.href)}
                 aria-current={isActive(pathname, CONTACT_LINK.href) ? 'page' : undefined}
                 className="btn-primary hidden !rounded-full !px-4 !py-2 text-xs font-semibold sm:inline-flex"
               >
@@ -291,66 +337,12 @@ export default function Nav() {
         </div>
       </motion.header>
 
-      {/* Persistent Mobile Bottom Navigation Bar (Floating Liquid Glass Pill Dock — Curved Edges) */}
-      <nav
-        aria-label="Mobile Navigation"
-        data-mobile-nav="true"
-        className="fixed inset-x-3.5 bottom-3 sm:inset-x-6 sm:bottom-4 z-40 block md:hidden max-w-[430px] mx-auto"
-        style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
-      >
-        {/* Signature Sunset Orange ambient glow behind liquid pill dock */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-1.5 rounded-full bg-gradient-to-r from-sunset-orange/30 via-accent/20 to-sunset-orange/30 blur-xl opacity-70 dark:opacity-50 -z-10"
-        />
-
-        {/* Liquid Glass Pill Capsule Container — Smooth curved edges */}
-        <div className="relative rounded-full border border-white/30 dark:border-white/15 bg-card/90 dark:bg-[#0B1522]/92 backdrop-blur-2xl shadow-[0_16px_40px_rgba(0,0,0,0.28),0_2px_14px_rgba(255,122,26,0.18),inset_0_1.5px_2px_rgba(255,255,255,0.4)] px-2 py-1.5">
-          <div className="flex items-center justify-between">
-            {MOBILE_BOTTOM_NAV.map((item) => {
-              const active = isActive(pathname, item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  prefetch={true}
-                  onTouchStart={() => router.prefetch(item.href)}
-                  onPointerEnter={() => router.prefetch(item.href)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative flex flex-1 flex-col items-center justify-center py-1.5 px-0.5 rounded-full transition-all duration-200 active:scale-95 min-h-[48px] select-none ${
-                    active ? 'text-sunset-orange' : 'text-muted hover:text-fg'
-                  }`}
-                >
-                  {/* Liquid Active Pebble with smooth continuous curvature */}
-                  {active && (
-                    <motion.div
-                      layoutId="liquid-mobile-active"
-                      className="absolute inset-0.5 rounded-full bg-gradient-to-b from-sunset-orange/30 via-sunset-orange/18 to-sunset-orange/5 dark:from-sunset-orange/35 dark:via-sunset-orange/22 dark:to-sunset-orange/10 border border-sunset-orange/45 dark:border-sunset-orange/35 shadow-[inset_0_1px_2px_rgba(255,255,255,0.5),0_3px_12px_rgba(255,122,26,0.3)]"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    />
-                  )}
-
-                  <span className="relative z-10 flex h-5 w-5 items-center justify-center">
-                    <Icon
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        active ? 'scale-110 drop-shadow-[0_1px_4px_rgba(255,122,26,0.4)]' : ''
-                      }`}
-                    />
-                  </span>
-                  <span
-                    className={`relative z-10 text-[9.5px] sm:text-[10px] tracking-tight mt-0.5 transition-colors ${
-                      active ? 'font-bold text-sunset-orange' : 'font-medium text-muted hover:text-fg'
-                    }`}
-                  >
-                    {item.navLabel}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
+      {/* Physics-Driven Liquid Glass Mobile Navigation Dock */}
+      <LiquidMobileNav
+        items={MOBILE_BOTTOM_NAV}
+        pathname={pathname}
+        onPrefetch={(href) => router.prefetch(href)}
+      />
     </>
   );
 }

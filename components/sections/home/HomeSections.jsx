@@ -9,6 +9,7 @@ import Reveal, { Stagger, StaggerItem } from '@/components/ui/Reveal';
 import SplitText from '@/components/ui/SplitText';
 import EventCard from '@/components/ui/EventCard';
 import MemberCard from '@/components/ui/MemberCard';
+import BlogCard from '@/app/blog/_components/BlogCard';
 import { FeaturedEvent } from '@/components/sections/EventsSection';
 
 function isGoogleFormUrl(url) {
@@ -66,7 +67,7 @@ export function KeywordMarquee() {
 export function HomeAbout() {
   const { about, home } = COPY;
   return (
-    <section className="section !py-16 sm:!py-24">
+    <section className="section !py-12 sm:!py-16">
       <div className="container-x grid gap-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-14">
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-widest text-accent font-medium">{about.eyebrow}</p>
@@ -76,12 +77,73 @@ export function HomeAbout() {
             <SplitText text={home.aboutStatement} onView stagger={0.03} />{' '}
             <SplitText text={home.aboutStatementAccent} onView delay={0.3} className="italic text-accent" />
           </h2>
-          <Reveal delay={0.1} className="mt-8 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-            <p className="lede max-w-2xl !text-sm sm:!text-base">{about.body}</p>
-            <Link href="/about" prefetch={true} className="group inline-flex items-center gap-2 text-sm font-semibold text-accent">
-              <span className="border-b border-accent/40 pb-0.5 transition-colors group-hover:border-accent">Read our story</span>
-            </Link>
+          <Reveal delay={0.08} className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+            <div className="space-y-3 max-w-3xl text-sm sm:text-base leading-relaxed text-muted">
+              <p>
+                As the official INFINITUS math club at Rajalakshmi Institute of Technology (RIT Chennai), we unite a vibrant Chennai student community around olympiad logic, algorithmic computing, hands-on Scilab workshops, and puzzle arenas.
+              </p>
+              <p>{about.bodySecondary}</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/about" prefetch={true} className="group inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                <span className="border-b border-accent/40 pb-0.5 transition-colors group-hover:border-accent">Read our story</span>
+              </Link>
+              <Link href="/blog/infinitus-math-club-at-rit-comprehensive-review" prefetch={true} className="group inline-flex items-center gap-2 text-sm font-semibold text-sunset-orange">
+                <span className="border-b border-sunset-orange/40 pb-0.5 transition-colors group-hover:border-sunset-orange">Club review guide</span>
+              </Link>
+            </div>
           </Reveal>
+
+          {/* Why Join INFINITUS? key highlights */}
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="card rounded-2xl p-4 sm:p-5">
+              <h3 className="font-heading text-base sm:text-lg font-bold text-fg">
+                Olympiad & Aptitude Sharpness
+              </h3>
+              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted">
+                Build speed and proof intuition through <Link href="/events" prefetch={true} className="text-accent hover:underline">47+ campus contests</Link> and curated <Link href="/blog/how-to-prepare-for-math-competitions-complete-guide" prefetch={true} className="text-accent hover:underline">preparation blueprints</Link>.
+              </p>
+            </div>
+            <div className="card rounded-2xl p-4 sm:p-5">
+              <h3 className="font-heading text-base sm:text-lg font-bold text-fg">
+                Applied Math & Computing
+              </h3>
+              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted">
+                Connect eigenvalues, Fourier transforms, and probability directly to software projects across <Link href="/blog/mathematics-in-real-life-infinitus-case-studies" prefetch={true} className="text-accent hover:underline">AI & real-world engineering</Link>.
+              </p>
+            </div>
+            <div className="card rounded-2xl p-4 sm:p-5">
+              <h3 className="font-heading text-base sm:text-lg font-bold text-fg">
+                Interdisciplinary Leadership
+              </h3>
+              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted">
+                Collaborate with our <Link href="/team" prefetch={true} className="text-accent hover:underline">Core Committee</Link> spanning CSE, ECE, and AI&DS to organize championships like <Link href="/events/shinka-2026" prefetch={true} className="text-accent hover:underline">SHINKA 2026</Link>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HomeBlog({ posts = [] }) {
+  if (!posts.length) return null;
+
+  return (
+    <section className="section !py-8 sm:!py-12">
+      <div className="container-x">
+        <SectionHead
+          eyebrow="Blog"
+          heading="Latest from the blog"
+          href="/blog"
+          cta="All 15 articles"
+        />
+
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.slice(0, 3).map((post) => (
+            <BlogCard key={post.slug} article={post} />
+          ))}
         </div>
       </div>
     </section>

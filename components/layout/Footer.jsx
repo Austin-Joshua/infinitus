@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CLUB_SHORT, COPY, NAV_LINKS, SITE, SOCIAL, COLLEGE_NAME } from '@/lib/site';
+import { BLOG_LINK, CLUB_SHORT, COPY, NAV_LINKS, SITE, SOCIAL, COLLEGE_NAME } from '@/lib/site';
 import InfinitusLogo from '@/components/brand/InfinitusLogo';
 import RitLogo from '@/components/brand/RitLogo';
 
@@ -30,7 +30,7 @@ export default function Footer() {
 
           {/* Navigation Links - Horizontal */}
           <nav aria-label="Footer Navigation" className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-xs font-medium">
-            {NAV_LINKS.map((link) => (
+            {[...NAV_LINKS, BLOG_LINK].map((link) => (
               <Link
                 key={link.id}
                 href={link.href}

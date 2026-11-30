@@ -1,8 +1,9 @@
 import localFont from 'next/font/local';
 import { headers } from 'next/headers';
-import { CLUB_NAME, COLLEGE_NAME, SITE, SOCIAL } from '@/lib/site';
-import { absoluteUrl } from '@/lib/seo';
+import { CLUB_NAME, COLLEGE_NAME, SITE, SOCIAL, PAGES, BLOG_LINK } from '@/lib/site';
+import { absoluteUrl, breadcrumbJsonLd } from '@/lib/seo';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
+import { NavigationMotionProvider } from '@/components/ui/NavigationMotionProvider';
 import JsonLd from '@/components/seo/JsonLd';
 import Nav from '@/components/layout/Nav';
 import Footer from '@/components/layout/Footer';
@@ -183,13 +184,26 @@ const organizationJsonLd = {
   foundingDate: '2023',
   email: SITE.contactEmail,
   description: SITE.description,
+  areaServed: SITE.areaServed,
+  location: {
+    '@type': 'Place',
+    name: COLLEGE_NAME,
+    address: SITE.address,
+  },
+  address: SITE.address,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'student club inquiries',
+    email: SITE.contactEmail,
+    availableLanguage: ['English', 'Tamil'],
+  },
   parentOrganization: {
     '@type': 'CollegeOrUniversity',
     name: COLLEGE_NAME,
     alternateName: 'RIT Chennai',
     url: 'https://ritchennai.org',
   },
-  sameAs: [SOCIAL.instagram],
+  sameAs: [SOCIAL.instagram, SOCIAL.linkedin, SOCIAL.youtube].filter(Boolean),
   knowsAbout: [
     'Mathematics',
     'Mathematical Olympiad',
@@ -199,8 +213,12 @@ const organizationJsonLd = {
     'Competitive Programming',
     'Cryptography',
   ],
-  ...(SITE.address ? { address: SITE.address } : {}),
 };
+
+const siteNavBreadcrumbs = breadcrumbJsonLd([
+  ...PAGES.map((p) => ({ name: p.navLabel, path: p.href })),
+  { name: BLOG_LINK.navLabel, path: BLOG_LINK.href },
+]);
 
 export default async function RootLayout({ children }) {
   let nonce = undefined;
@@ -222,6 +240,7 @@ export default async function RootLayout({ children }) {
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: initScript }} />
         <JsonLd data={websiteJsonLd} nonce={nonce} />
         <JsonLd data={organizationJsonLd} nonce={nonce} />
+        <JsonLd data={siteNavBreadcrumbs} nonce={nonce} />
         <noscript>
           <style>{`
             .page-in { opacity: 1 !important; transform: none !important; animation: none !important; }
@@ -239,12 +258,14 @@ export default async function RootLayout({ children }) {
           Skip to content
         </a>
         <ThemeProvider>
-          <Nav />
-          {children}
-          <Footer />
-          <ScrollToTop />
-          <CommandPalette />
-          <PwaManager />
+          <NavigationMotionProvider>
+            <Nav />
+            {children}
+            <Footer />
+            <ScrollToTop />
+            <CommandPalette />
+            <PwaManager />
+          </NavigationMotionProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
