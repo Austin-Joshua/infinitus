@@ -1,4 +1,5 @@
 # INFINITUS — Production Quality Assurance Audit
+
 ## Complete Production Verification, Architecture Assessment & Quality Certification
 
 > **Project:** INFINITUS — Mathematics Club  
@@ -35,6 +36,7 @@ This audit report represents the final, evidence-driven verification of the INFI
 ## 2. Architecture & Dependency Review
 
 ### 2.1 Framework & Core Tooling
+
 - **Framework:** Next.js `15.5.29` (App Router architecture, React Server Components with client component leaves).
 - **Core Engine:** React `19.2.8` & React DOM `19.2.8`.
 - **Animation System:** Framer Motion `^11.0.0` (delivering physics-driven springs, layout animations, and modal overlays).
@@ -43,6 +45,7 @@ This audit report represents the final, evidence-driven verification of the INFI
 - **Telemetry & Resilience:** In-memory + Upstash Redis rate limiting (`@upstash/ratelimit`, `@upstash/redis`), Vercel Analytics (`@vercel/analytics 2.0.1`), Vercel Speed Insights (`@vercel/speed-insights 2.1.0`), and strict client-side error boundaries with telemetry reporting (`/api/report-error`).
 
 ### 2.2 Dependency Bloat Assessment
+
 - No redundant UI libraries (e.g. no heavy component suites such as Material UI, AntD, or Chakra).
 - Zero extraneous icon packs; mathematical symbols rendered via standard Unicode, SVGs, or custom STIX Two Text glyphs.
 - Total production node bundle overhead remains strictly contained within serverless and edge constraints.
@@ -72,7 +75,8 @@ The mathematical hero represents the signature academic and visual identity of I
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Detailed Verification Findings:
+### Detailed Verification Findings
+
 1. **Mathematical Accuracy:**
    - **Bernoulli Lemniscate:** Accurately models the polar curve $r^2 = 2a^2 \cos(2\theta)$, with continuous geometric parameterization and dynamic focal distance responsive to viewport geometry.
    - **Fourier Epicycles:** Correctly computes complex harmonic vectors with orbital radii decaying according to harmonic frequency $n$, yielding real-time epicycle tracing.
@@ -89,7 +93,8 @@ The mathematical hero represents the signature academic and visual identity of I
 
 ## 4. Intro Experience & Navigation Transition Verification (`IntroCurtain.jsx`)
 
-### Findings:
+### Findings
+
 1. **First-Visit vs Subsequent Navigation:**
    - On the user's initial visit, the intro curtain renders an evocative mathematical formula and title sequence that gracefully parts to reveal the hero.
    - Session storage gating (`sessionStorage.getItem('infinitus_intro_shown')`) prevents the intro from repeating during internal page navigation, eliminating user friction.
@@ -103,16 +108,19 @@ The mathematical hero represents the signature academic and visual identity of I
 ## 5. Chapter-by-Chapter Functional Audits
 
 ### 5.1 Chapter 1: Home (`/`)
+
 - **Hero Section:** Features headline, subtitle, quick CTA anchors (`#events`, `#team`, `#about`), and interactive math visualizer.
 - **Teaser Sections:** Curated cards for recent events, club statistics ($500+$ members, $40+$ workshops, $4$ academic years), and community highlights.
 - **Anchor Smooth Scrolling:** All navigation anchors (`#about`, `#events`, `#team`, `#contact`) scroll smoothly to target sections with appropriate scroll-margin-top offsetting the fixed header.
 
 ### 5.2 Chapter 2: About (`/about`)
+
 - **Mathematical Heritage Timeline:** Chronological progression of pivotal mathematical breakthroughs (Euler, Gauss, Ramanujan, Turing, Mandelbrot). Cards adjust dynamically on mobile ($375\text{px}$) with reduced padding and vertical timeline connectivity.
 - **Four-Year Retrospective Journey:** Four distinct milestone cards (2023–2026).
 - **Interactive Journey Modal:** Clicking any journey card triggers a 3D flip animation expanding into an enlarged retrospective modal detailing achievements, student leaders, and keynote events. Includes escape key dismissal, outside click detection, and focus trap.
 
 ### 5.3 Chapter 3: Events (`/events`)
+
 - **Featured Event Slider:** Horizontal carousel showcasing upcoming flagship events with smooth paging controls, touch-swipe gestures, and indicator dots.
 - **Category Filter & Search:** Real-time search by title, description, and tags, alongside category pills (All, Workshop, Competition, Seminar, Social).
 - **Upcoming Flagship Route (`/events/ramanujan-reimagined`):** Dedicated event route for the upcoming *Ramanujan Reimagined: Software Innovation Hackathon* scheduled for 15 December 2026 at Wozniak Auditorium, complete with official poster, verified registration form (`https://forms.gle/N2SbtJza6yoiMS2q7`), and dynamic OpenGraph card.
@@ -120,22 +128,26 @@ The mathematical hero represents the signature academic and visual identity of I
 - **1-Click Calendar Sync:** Provides instant synchronization with Google Calendar, Outlook, Yahoo Calendar, and RFC 5545 `.ics` download for every event.
 
 ### 5.4 Chapter 4: Team (`/team`)
+
 - **Executive Core Member Cards:** 3D flip card interaction displaying official poster artwork (`/team/posters/austin-joshua-m.webp`, `sabari-naathan-d.webp`, `vijay-ragav.webp`) on flip.
 - **Member Detail Modal:** Responsive modal dialog with executive side-by-side header ($88\text{px}$ poster thumbnail + name and credentials), full-width role responsibilities, clean typography, and zero content truncation.
 - **Committee Categories:** Seamless switching between Leadership, Technical, Design, Operations, and Faculty without page reloads.
 - **No Extra Instagram Pill:** Adheres strictly to the requirement eliminating redundant secondary social badges.
 
 ### 5.5 Chapter 5: Gallery (`/gallery`)
+
 - **Category Tabs:** Dynamic filtering across Campus, Competitions, Workshops, and Celebrations.
 - **Responsive Image Grid:** Aspect-ratio locked thumbnails with skeleton loading states and WebP optimization.
 - **Fullscreen Lightbox Experience:** Complete modal lightbox featuring previous/next navigation, keyboard arrow controls, touch swipe, image counter, caption overlay, and focus restoration on close.
 
 ### 5.6 Chapter 6: Contact (`/contact`)
+
 - **Contact Form:** Client-side validation for name, email, subject, and message.
 - **Campus Coordinates & Map Info:** Clear geographic and institutional contact details for Rajalakshmi Institute of Technology, Chennai.
 - **Social Badges:** Direct sanitized links to official club profiles.
 
 ### 5.7 Navigation Systems
+
 - **Desktop Header:** Sticky glassmorphic header with Ricotta/Prussian contrast, club logo, RIT emblem, and chapter links.
 - **Mobile Bottom Navigation:** Fixed bottom navigation bar strictly preserved as the exclusive mobile section navigation UI ($375\text{px}$–$430\text{px}$). Zero hamburger drawers.
 - **Command Palette (`Cmd+K` / `Ctrl+K`):** Global modal search indexed across all routes, events, team members, theme switches, and mathematical canvas presets.
@@ -182,7 +194,9 @@ Automated and functional evaluation confirmed complete alignment with WCAG 2.2 A
 ## 8. Performance Budgets, Resource & Security Audit
 
 ### 8.1 Performance Budget Enforcement
+
 Automated checks via `scripts/check-budget.mjs` and `scripts/check-blur.mjs` verified:
+
 - **Shared First Load JS:** $100.6\text{ kB}$ gzip (Budget: $\le 120.0\text{ kB}$) $\rightarrow$ **PASS**
 - **Home Route Client JS:** $32.5\text{ kB}$ gzip (Budget: $\le 60.0\text{ kB}$) $\rightarrow$ **PASS**
 - **About Route Client JS:** $10.8\text{ kB}$ gzip (Budget: $\le 60.0\text{ kB}$) $\rightarrow$ **PASS**
@@ -194,7 +208,9 @@ Automated checks via `scripts/check-budget.mjs` and `scripts/check-blur.mjs` ver
 - **Asset Size Ceiling:** Largest asset `public/events/math-bomb.webp` at $266.7\text{ kB}$ (Budget: $\le 1536\text{ kB}$) $\rightarrow$ **PASS**
 
 ### 8.2 Security Headers & CSP
+
 Live headers on `https://infinitus-seven.vercel.app/` verified via HTTP GET:
+
 - `Content-Security-Policy`: Dynamic cryptographic nonce, `strict-dynamic`, `frame-ancestors 'none'`, `object-src 'none'`, `upgrade-insecure-requests`.
 - `Strict-Transport-Security`: `max-age=63072000; includeSubDomains; preload`.
 - `X-Content-Type-Options`: `nosniff`.
@@ -207,6 +223,7 @@ Live headers on `https://infinitus-seven.vercel.app/` verified via HTTP GET:
 ## 9. Live Production Verification (`https://infinitus-seven.vercel.app/`)
 
 Real-time endpoint probing confirmed 100% operational health across all production routes:
+
 - `GET /` $\rightarrow$ `200 OK` (HTML, CSP nonce verified)
 - `GET /about` $\rightarrow$ `200 OK`
 - `GET /events` $\rightarrow$ `200 OK`
@@ -245,4 +262,3 @@ Real-time endpoint probing confirmed 100% operational health across all producti
 ## 12. Final Audit Certification
 
 All requirements defined in the Phase 1–4 Directives, Master Visual Experience Enhancement specifications, and Reel-Inspired UI Engineering Standards have been verified against the codebase, automated test suites, and live deployment. The INFINITUS website is certified as **fully production-ready**.
-

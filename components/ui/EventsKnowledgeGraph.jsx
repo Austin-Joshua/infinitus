@@ -647,8 +647,8 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
             stateRef.current.alpha = 0.35;
           }}
           className={`rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap transition-all ${selectedDomain === 'all'
-              ? 'bg-accent text-btn-fg font-semibold shadow-sm'
-              : 'text-muted hover:text-fg hover:bg-fg/5'
+            ? 'bg-accent text-btn-fg font-semibold shadow-sm'
+            : 'text-muted hover:text-fg hover:bg-fg/5'
             }`}
         >
           All Branches (44)
@@ -666,8 +666,8 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
                 stateRef.current.alpha = 0.35;
               }}
               className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap transition-all ${isActive
-                  ? 'bg-accent text-btn-fg font-semibold shadow-sm'
-                  : 'text-muted hover:text-fg hover:bg-fg/5'
+                ? 'bg-accent text-btn-fg font-semibold shadow-sm'
+                : 'text-muted hover:text-fg hover:bg-fg/5'
                 }`}
             >
               <span className="font-serif font-bold">{domain.symbol}</span>

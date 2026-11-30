@@ -503,11 +503,10 @@ export default function FeaturedEventsSlider({
                   type="button"
                   onClick={() => goToEvent(idx)}
                   aria-label={`Go to event ${idx + 1}: ${ev.title}`}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    active
-                      ? 'w-8 bg-sunset-orange shadow-sm shadow-sunset-orange/50'
-                      : 'w-2 bg-fg/20 hover:bg-fg/40'
-                  }`}
+                  className={`h-2 rounded-full transition-all duration-300 ${active
+                    ? 'w-8 bg-sunset-orange shadow-sm shadow-sunset-orange/50'
+                    : 'w-2 bg-fg/20 hover:bg-fg/40'
+                    }`}
                 />
               );
             })}

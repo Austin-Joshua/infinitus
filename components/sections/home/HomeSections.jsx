@@ -373,23 +373,37 @@ export function HomeGallery({ photos }) {
       <div className="mt-8 space-y-3 sm:space-y-4">
         {rows.map((row, r) => (
           <Marquee key={r} duration={50 + r * 10} reverse={r === 1}>
-            {row.map((photo) => (
-              <Link
-                key={photo.src}
-                href="/gallery"
-                className="group relative mr-3 sm:mr-4 block h-36 sm:h-44 md:h-48 shrink-0 overflow-hidden rounded-xl border border-fg/15 bg-card shadow-sm hover:shadow-md transition-all"
-                style={{ aspectRatio: `${photo.width || 4} / ${photo.height || 3}` }}
-              >
-                <Image
-                  src={photo.src}
-                  alt={photo.alt || photo.caption}
-                  fill
-                  sizes="260px"
-                  unoptimized={photo.src.startsWith('http')}
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              </Link>
-            ))}
+            {row.map((photo) => {
+              const targetHref = photo.eventId
+                ? `/events/${encodeURIComponent(photo.eventId)}`
+                : (photo.href || '/gallery');
+              return (
+                <Link
+                  key={photo.src}
+                  href={targetHref}
+                  prefetch={true}
+                  className="group relative mr-3 sm:mr-4 block h-36 sm:h-44 md:h-48 shrink-0 overflow-hidden rounded-xl border border-fg/15 bg-card shadow-sm hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  style={{ aspectRatio: `${photo.width || 4} / ${photo.height || 3}` }}
+                  title={photo.caption || 'View event'}
+                  aria-label={photo.caption ? `View event: ${photo.caption}` : 'View event'}
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt || photo.caption}
+                    fill
+                    sizes="260px"
+                    unoptimized={photo.src.startsWith('http')}
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2.5 sm:p-3">
+                    <span className="text-[11px] font-mono text-white flex items-center gap-1 font-semibold drop-shadow-md">
+                      <span>{photo.eventId ? 'View Event' : 'View in Gallery'}</span>
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </Marquee>
         ))}
       </div>

@@ -15,8 +15,6 @@ function computeLemniscateDFT(numSamples = 256, scale = 110) {
     points.push({
       x: (scale * c) / d,
       y: (scale * s * c) / d,
-      // 3D non-planar spatial ribbon coordinate
-      z: 28 * Math.sin(2 * t) * Math.cos(t),
     });
   }
 
@@ -37,6 +35,7 @@ function computeLemniscateDFT(numSamples = 256, scale = 110) {
     dft.push({ freq, amp, phase });
   }
 
+  // Keep significant harmonics sorted by amplitude
   return dft.filter((e) => e.amp > 0.4).sort((a, b) => b.amp - a.amp);
 }
 
@@ -46,8 +45,8 @@ const MODES = [
     name: 'Fourier (∞)',
     tag: 'Harmonic Analysis',
     formula: 'f(t) = ∑ Cₖ · e^{i k ω t} · Tracing Lemniscate (∞)',
-    desc: 'Harmonic epicycles & 3D quantum stardust synthesizing Lemniscate of Bernoulli',
-    canonicalRot: { rotX: 0.28, rotY: -0.18 },
+    desc: 'Harmonic epicycles synthesizing the Lemniscate of Bernoulli',
+    canonicalRot: { rotX: 0, rotY: 0 },
   },
   {
     id: 'lorenz',
@@ -80,66 +79,47 @@ export default function HeroMathCanvas({ className = '' }) {
     isRunningRef.current = isRunning;
   }, [isRunning]);
 
-  // Transition state for smooth animated morphing between attractors
+  // Seamless cross-fade transition state between modes
   const transitionRef = useRef({
     active: false,
     fromMode: 'fourier',
     toMode: 'fourier',
     startTime: 0,
-    duration: 650,
-    fromRotX: 0.28,
-    fromRotY: -0.18,
-    targetRotX: 0.28,
-    targetRotY: -0.18,
+    duration: 500,
+    fromRotX: 0,
+    fromRotY: 0,
+    targetRotX: 0,
+    targetRotY: 0,
   });
 
-  // 3D rotation angles, physics, and particle swarms
+  // Simulation physics state
   const stateRef = useRef({
-    rotX: 0.28,
-    rotY: -0.18,
-    velX: 0.0018,
-    velY: 0.0035,
+    rotX: 0,
+    rotY: 0,
+    velX: 0.0015,
+    velY: 0.003,
     dragX: 0,
     dragY: 0,
     isDragging: false,
-    pointerPos: { x: -1000, y: -1000, active: false },
-    ripples: [],
     fourierTime: 0,
     fourierPath: [],
-    fourierParticles: [],
     lorenzParticles: [],
     aizawaParticles: [],
-    morphParticles: [],
     dftHarmonics: null,
     isDark: true,
   });
 
-  // Initialize simulation states for all three mathematical systems
+  // Initialize mathematical models
   const initSimulation = useCallback(() => {
     const s = stateRef.current;
     if (!s.dftHarmonics) {
       s.dftHarmonics = computeLemniscateDFT(256, 110);
     }
 
-    // 1. Initialize Fourier 3D Stardust Particle Stream (130 particles)
-    s.fourierParticles = [];
-    for (let i = 0; i < 130; i++) {
-      const t = (i / 130) * Math.PI * 2;
-      s.fourierParticles.push({
-        t,
-        speed: 0.008 + (i % 5) * 0.0025,
-        offsetR: (Math.sin(i * 1.7) * 9),
-        offsetZ: (Math.cos(i * 2.3) * 12),
-        size: 1.1 + (i % 3) * 0.7,
-        phase: Math.random() * Math.PI * 2,
-        history: [],
-      });
-    }
-
-    // 2. Initialize Lorenz 3D Swarm (140 particles with micro-offsets)
+    // 1. Reset Lorenz 3D Swarm (85 particles with stratified micro-offsets)
     s.lorenzParticles = [];
-    for (let i = 0; i < 140; i++) {
-      const offset = (i - 70) * 0.0018;
+    for (let i = 0; i < 85; i++) {
+      const offset = (i - 42) * 0.002;
       s.lorenzParticles.push({
         x: 0.1 + offset,
         y: offset,
@@ -168,15 +148,15 @@ export default function HeroMathCanvas({ className = '' }) {
       }
     }
 
-    // 3. Initialize Aizawa 3D Torus Vortex Swarm (140 particles on a disk)
+    // 2. Reset Aizawa 3D Torus Vortex Swarm (90 particles)
     s.aizawaParticles = [];
-    for (let i = 0; i < 140; i++) {
-      const angle = (i / 140) * Math.PI * 2;
-      const radius = 0.45 + (i % 7) * 0.08;
+    for (let i = 0; i < 90; i++) {
+      const angle = (i / 90) * Math.PI * 2;
+      const radius = 0.45 + (i % 6) * 0.08;
       s.aizawaParticles.push({
         x: Math.cos(angle) * radius,
         y: Math.sin(angle) * radius,
-        z: 0.08 + (i % 4) * 0.04,
+        z: 0.08 + (i % 4) * 0.03,
         history: [],
       });
     }
@@ -212,7 +192,7 @@ export default function HeroMathCanvas({ className = '' }) {
     s.fourierPath = [];
   }, []);
 
-  // Smooth mode transition with animated particle morphing and camera slerp
+  // Smooth mode transition with silky cross-dissolve & camera glide
   const handleSwitchMode = useCallback(
     (newMode) => {
       if (newMode === mode) return;
@@ -229,71 +209,13 @@ export default function HeroMathCanvas({ className = '' }) {
         return;
       }
 
-      // Capture active particles as seeds for the transition morph swarm
-      let sourcePositions = [];
-      if (mode === 'fourier') {
-        sourcePositions = s.fourierParticles.map((p) => {
-          const t = p.t;
-          const sn = Math.sin(t);
-          const cs = Math.cos(t);
-          const d = 1 + sn * sn;
-          return {
-            x: (110 * cs) / d,
-            y: (110 * sn * cs) / d,
-            z: 28 * Math.sin(2 * t) * Math.cos(t),
-          };
-        });
-      } else if (mode === 'lorenz') {
-        sourcePositions = s.lorenzParticles.map((p) => ({ x: p.x * 2.5, y: p.y * 2.5, z: (p.z - 25) * 2.5 }));
-      } else {
-        sourcePositions = s.aizawaParticles.map((p) => ({ x: p.x * 60, y: p.y * 60, z: p.z * 60 }));
-      }
-
-      // Generate target positions on the destination manifold
-      const morphSwarm = [];
-      const particleCount = Math.min(sourcePositions.length, 120);
-      for (let i = 0; i < particleCount; i++) {
-        const src = sourcePositions[i] || { x: 0, y: 0, z: 0 };
-        let dst = { x: 0, y: 0, z: 0 };
-
-        if (newMode === 'fourier') {
-          const t = (i / particleCount) * Math.PI * 2;
-          const sn = Math.sin(t);
-          const cs = Math.cos(t);
-          const d = 1 + sn * sn;
-          dst = {
-            x: (110 * cs) / d,
-            y: (110 * sn * cs) / d,
-            z: 28 * Math.sin(2 * t) * Math.cos(t),
-          };
-        } else if (newMode === 'lorenz') {
-          const lp = s.lorenzParticles[i % s.lorenzParticles.length];
-          dst = { x: lp.x * 2.5, y: lp.y * 2.5, z: (lp.z - 25) * 2.5 };
-        } else {
-          const ap = s.aizawaParticles[i % s.aizawaParticles.length];
-          dst = { x: ap.x * 60, y: ap.y * 60, z: ap.z * 60 };
-        }
-
-        morphSwarm.push({
-          startX: src.x,
-          startY: src.y,
-          startZ: src.z,
-          targetX: dst.x,
-          targetY: dst.y,
-          targetZ: dst.z,
-          seed: Math.random() * Math.PI * 2,
-          size: 1.2 + Math.random() * 1.8,
-        });
-      }
-      s.morphParticles = morphSwarm;
-
-      // Start seamless 650ms transition
+      // Smooth 500ms cross-fade and camera glide
       transitionRef.current = {
         active: true,
         fromMode: mode,
         toMode: newMode,
         startTime: performance.now(),
-        duration: 650,
+        duration: 500,
         fromRotX: s.rotX,
         fromRotY: s.rotY,
         targetRotX: targetConfig.canonicalRot.rotX,
@@ -306,7 +228,7 @@ export default function HeroMathCanvas({ className = '' }) {
     [mode, prefersReducedMotion, initSimulation]
   );
 
-  // External mode switch listener (Command Palette & shortcuts)
+  // External mode switch listener (Command Palette)
   useEffect(() => {
     const handleSetMode = (e) => {
       const targetMode = e?.detail;
@@ -318,7 +240,7 @@ export default function HeroMathCanvas({ className = '' }) {
     return () => window.removeEventListener('infinitus:set-math-mode', handleSetMode);
   }, [handleSwitchMode]);
 
-  // Theme observer for crisp dark/light palette synchronization
+  // Theme observer
   useEffect(() => {
     const updateTheme = () => {
       const isDark = document.documentElement.classList.contains('dark');
@@ -331,7 +253,7 @@ export default function HeroMathCanvas({ className = '' }) {
     return () => observer.disconnect();
   }, []);
 
-  // Main 3D Rendering & Animation Engine
+  // Main Rendering & Physics Loop
   useEffect(() => {
     initSimulation();
     const canvas = canvasRef.current;
@@ -365,7 +287,7 @@ export default function HeroMathCanvas({ className = '' }) {
     const resizeObserver = new ResizeObserver(handleResize);
     if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
 
-    // 3D Perspective Projection Matrix
+    // 3D Perspective Projection
     const project3D = (x, y, z, cx, cy, scale, rotX, rotY) => {
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
@@ -387,7 +309,6 @@ export default function HeroMathCanvas({ className = '' }) {
       };
     };
 
-    // Smoothstep easing helper
     const smoothstep = (t) => t * t * (3 - 2 * t);
 
     const render = (timestamp) => {
@@ -409,22 +330,23 @@ export default function HeroMathCanvas({ className = '' }) {
           transProgress = Math.min(1, elapsed / tr.duration);
           const eased = smoothstep(transProgress);
 
-          // Smoothly slerp camera rotation angles
+          // Smoothly glide camera rotation
           s.rotX = tr.fromRotX + (tr.targetRotX - tr.fromRotX) * eased;
           s.rotY = tr.fromRotY + (tr.targetRotY - tr.fromRotY) * eased;
 
           if (transProgress >= 1) {
             tr.active = false;
-            s.morphParticles = [];
           }
         }
 
-        // Inertial rotation & gentle ambient drift
+        // Inertial camera rotation
         if (!s.isDragging && !prefersReducedMotion && isRunningNow && !tr.active) {
-          s.rotX += s.velX;
-          s.rotY += s.velY;
-          s.velX *= 0.96;
-          s.velY = s.velY * 0.96 + 0.003 * 0.04;
+          if (mode !== 'fourier') {
+            s.rotX += s.velX;
+            s.rotY += s.velY;
+            s.velX *= 0.96;
+            s.velY = s.velY * 0.96 + 0.003 * 0.04;
+          }
         } else if (!s.isDragging && !tr.active && (Math.abs(s.velX) > 0.0001 || Math.abs(s.velY) > 0.0001)) {
           s.rotX += s.velX;
           s.rotY += s.velY;
@@ -440,7 +362,7 @@ export default function HeroMathCanvas({ className = '' }) {
         const faintColor = isDark ? 'rgba(255, 122, 26, 0.16)' : 'rgba(27, 51, 80, 0.14)';
         const gridColor = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(20, 36, 56, 0.04)';
 
-        // 1. Subtle mathematical coordinate crosshair
+        // 1. Subtle coordinate crosshair
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -450,197 +372,136 @@ export default function HeroMathCanvas({ className = '' }) {
         ctx.lineTo(width - 16, cy);
         ctx.stroke();
 
-        // 2. Interactive Pointer Flux Glow (Liquid ink reveal under touch / cursor)
-        if (s.pointerPos.active) {
-          const glowGrad = ctx.createRadialGradient(
-            s.pointerPos.x,
-            s.pointerPos.y,
-            2,
-            s.pointerPos.x,
-            s.pointerPos.y,
-            85
-          );
-          glowGrad.addColorStop(0, isDark ? 'rgba(255, 122, 26, 0.12)' : 'rgba(47, 107, 255, 0.10)');
-          glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = glowGrad;
-          ctx.beginPath();
-          ctx.arc(s.pointerPos.x, s.pointerPos.y, 85, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 3. Fluid Shockwave Ripples (spawned on tap / click)
-        if (s.ripples.length > 0) {
-          for (let i = s.ripples.length - 1; i >= 0; i--) {
-            const rip = s.ripples[i];
-            rip.radius += 2.8;
-            rip.alpha -= rip.decay;
-            if (rip.alpha <= 0.01) {
-              s.ripples.splice(i, 1);
-              continue;
-            }
-            ctx.save();
-            ctx.strokeStyle = isDark
-              ? `rgba(255, 122, 26, ${rip.alpha * 0.45})`
-              : `rgba(47, 107, 255, ${rip.alpha * 0.45})`;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        // Helper for interactive pointer fluid repulsion/vortex
-        const applyPointerForce = (px, py) => {
-          if (!s.pointerPos.active) return { x: px, y: py };
-          const dx = px - s.pointerPos.x;
-          const dy = py - s.pointerPos.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 85 && dist > 1) {
-            const force = (1 - dist / 85) * 6;
-            const angle = Math.atan2(dy, dx);
-            return {
-              x: px + Math.cos(angle + Math.PI / 3) * force,
-              y: py + Math.sin(angle + Math.PI / 3) * force,
-            };
-          }
-          return { x: px, y: py };
+        // Mode alpha values during cross-fade
+        const getAlpha = (targetMode) => {
+          if (!tr.active) return mode === targetMode ? 1 : 0;
+          if (tr.toMode === targetMode) return smoothstep(transProgress);
+          if (tr.fromMode === targetMode) return 1 - smoothstep(transProgress);
+          return 0;
         };
 
         // ==========================================
-        // MODE 1: FOURIER EPICYCLES & 3D QUANTUM STARDUST
+        // MODE 1: FOURIER EPICYCLES (Crisp & Mathematical)
         // ==========================================
-        if (mode === 'fourier' || (tr.active && (tr.fromMode === 'fourier' || tr.toMode === 'fourier'))) {
+        const fourierAlpha = getAlpha('fourier');
+        if (fourierAlpha > 0.001) {
           const harmonics = s.dftHarmonics || [];
-          const speed = prefersReducedMotion ? 0.005 : 0.014;
-          const modeAlpha = tr.active
-            ? tr.toMode === 'fourier'
-              ? smoothstep(transProgress)
-              : 1 - smoothstep(transProgress)
-            : 1;
+          const speed = prefersReducedMotion ? 0.005 : 0.015;
 
           if (isRunningNow) {
             s.fourierTime += speed;
             if (s.fourierTime > Math.PI * 2) s.fourierTime -= Math.PI * 2;
           }
 
-          // Compute epicycle tip position
-          let epX = 0;
-          let epY = 0;
-          let epZ = 28 * Math.sin(2 * s.fourierTime) * Math.cos(s.fourierTime);
-
-          // Draw 3D-projected epicycles with perspective orientation
           ctx.save();
-          ctx.globalAlpha = modeAlpha;
+          ctx.globalAlpha = fourierAlpha;
 
+          // Draw faint target guide of the Lemniscate of Bernoulli
+          ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(20, 36, 56, 0.07)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          for (let i = 0; i <= 240; i++) {
+            const t = (i / 240) * Math.PI * 2;
+            const sn = Math.sin(t);
+            const cs = Math.cos(t);
+            const d = 1 + sn * sn;
+            const gx = cx + (110 * cs) / d;
+            const gy = cy + (110 * sn * cs) / d;
+            if (i === 0) ctx.moveTo(gx, gy);
+            else ctx.lineTo(gx, gy);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          let epX = cx;
+          let epY = cy;
+
+          // Draw Fourier epicycles
           for (let i = 0; i < harmonics.length; i++) {
             const h = harmonics[i];
             const prevX = epX;
             const prevY = epY;
-            const prevZ = epZ;
             const theta = h.freq * s.fourierTime + h.phase;
             epX += h.amp * Math.cos(theta);
             epY += h.amp * Math.sin(theta);
-            epZ = 28 * Math.sin(2 * theta) * Math.cos(theta);
 
-            const p0 = project3D(prevX, prevY, prevZ, cx, cy, 1, s.rotX, s.rotY);
-            const p1 = project3D(epX, epY, epZ, cx, cy, 1, s.rotX, s.rotY);
-
-            // Epicycle orbit ring in 3D
+            // Epicycle orbit circle
             ctx.strokeStyle = faintColor;
-            ctx.lineWidth = 0.75;
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
-            ctx.arc(p0.px, p0.py, h.amp * p0.scale, 0, Math.PI * 2);
+            ctx.arc(prevX, prevY, h.amp, 0, Math.PI * 2);
             ctx.stroke();
 
             // Vector radius arm
             ctx.strokeStyle = isDark ? 'rgba(47, 107, 255, 0.45)' : 'rgba(240, 58, 42, 0.4)';
-            ctx.lineWidth = 1.1;
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(p0.px, p0.py);
-            ctx.lineTo(p1.px, p1.py);
+            ctx.moveTo(prevX, prevY);
+            ctx.lineTo(epX, epY);
             ctx.stroke();
           }
 
           // Append traced point
-          const pen3D = project3D(epX, epY, epZ, cx, cy, 1, s.rotX, s.rotY);
           if (isRunningNow) {
-            s.fourierPath.push({ x: epX, y: epY, z: epZ });
-            if (s.fourierPath.length > 340) s.fourierPath.shift();
+            s.fourierPath.push({ x: epX, y: epY });
+            if (s.fourierPath.length > 320) s.fourierPath.shift();
+          } else if (prefersReducedMotion && s.fourierPath.length < 200) {
+            s.fourierPath = [];
+            for (let t = 0; t <= Math.PI * 2; t += 0.02) {
+              let px = cx;
+              let py = cy;
+              for (let i = 0; i < harmonics.length; i++) {
+                const h = harmonics[i];
+                const theta = h.freq * t + h.phase;
+                px += h.amp * Math.cos(theta);
+                py += h.amp * Math.sin(theta);
+              }
+              s.fourierPath.push({ x: px, y: py });
+            }
           }
 
-          // Traced 3D Infinity Ribbon with depth glow
+          // Traced Infinity Lemniscate Curve — Pristine, Crisp & Solid
           if (s.fourierPath.length > 2) {
             ctx.beginPath();
             for (let i = 0; i < s.fourierPath.length; i++) {
               const pt = s.fourierPath[i];
-              const pr = project3D(pt.x, pt.y, pt.z, cx, cy, 1, s.rotX, s.rotY);
-              const morphed = applyPointerForce(pr.px, pr.py);
-              if (i === 0) ctx.moveTo(morphed.x, morphed.y);
-              else ctx.lineTo(morphed.x, morphed.y);
+              if (i === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
             }
             ctx.strokeStyle = primaryColor;
             ctx.lineWidth = 2.4;
             ctx.lineJoin = 'round';
             ctx.lineCap = 'round';
             ctx.shadowColor = primaryColor;
-            ctx.shadowBlur = isDark ? 9 : 3;
+            ctx.shadowBlur = isDark ? 8 : 2;
             ctx.stroke();
             ctx.shadowBlur = 0;
           }
 
-          // 3D Quantum Stardust Particles flowing along the Lemniscate
-          for (let p of s.fourierParticles) {
-            if (isRunningNow) {
-              p.t += p.speed;
-              if (p.t > Math.PI * 2) p.t -= Math.PI * 2;
-            }
-            const sn = Math.sin(p.t);
-            const cs = Math.cos(p.t);
-            const d = 1 + sn * sn;
-            const px = (110 * cs) / d + Math.cos(p.phase) * p.offsetR;
-            const py = (110 * sn * cs) / d + Math.sin(p.phase) * p.offsetR;
-            const pz = 28 * Math.sin(2 * p.t) * Math.cos(p.t) + p.offsetZ;
-
-            const proj = project3D(px, py, pz, cx, cy, 1, s.rotX, s.rotY);
-            const morphed = applyPointerForce(proj.px, proj.py);
-
-            const depthAlpha = Math.max(0.2, Math.min(1, (proj.scale - 0.7) * 1.8));
-            ctx.fillStyle = isDark
-              ? `rgba(255, 122, 26, ${depthAlpha * 0.85})`
-              : `rgba(47, 107, 255, ${depthAlpha * 0.85})`;
-            ctx.beginPath();
-            ctx.arc(morphed.x, morphed.y, p.size * proj.scale, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Pen glow emitter tip
+          // Tracing pen tip
           ctx.fillStyle = secondaryColor;
           ctx.beginPath();
-          ctx.arc(pen3D.px, pen3D.py, 3.8 * pen3D.scale, 0, Math.PI * 2);
+          ctx.arc(epX, epY, 3.5, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.restore();
         }
 
         // ==========================================
-        // MODE 2: LORENZ CHAOTIC STRANGE ATTRACTOR
+        // MODE 2: LORENZ CHAOTIC BUTTERFLY ATTRACTOR
         // ==========================================
-        if (mode === 'lorenz' || (tr.active && (tr.fromMode === 'lorenz' || tr.toMode === 'lorenz'))) {
+        const lorenzAlpha = getAlpha('lorenz');
+        if (lorenzAlpha > 0.001) {
           const dt = 0.008;
           const sigma = 10;
           const rho = 28;
           const beta = 8 / 3;
           const scale = Math.min(width, height) * 0.024;
           const centerZ = 25;
-          const modeAlpha = tr.active
-            ? tr.toMode === 'lorenz'
-              ? smoothstep(transProgress)
-              : 1 - smoothstep(transProgress)
-            : 1;
 
           ctx.save();
-          ctx.globalAlpha = modeAlpha;
+          ctx.globalAlpha = lorenzAlpha;
 
           if (isRunningNow && !prefersReducedMotion) {
             for (let p of s.lorenzParticles) {
@@ -652,22 +513,20 @@ export default function HeroMathCanvas({ className = '' }) {
               p.z += dz * dt;
 
               p.history.push({ x: p.x, y: p.y, z: p.z - centerZ });
-              if (p.history.length > 38) p.history.shift();
+              if (p.history.length > 36) p.history.shift();
             }
           }
 
-          // Draw trajectory ribbons with depth-attenuated luminosity
           for (let p of s.lorenzParticles) {
             if (p.history.length > 2) {
               ctx.beginPath();
               for (let i = 0; i < p.history.length; i++) {
                 const pt = p.history[i];
                 const pr = project3D(pt.x, pt.y, pt.z, cx, cy, scale, s.rotX, s.rotY);
-                const morphed = applyPointerForce(pr.px, pr.py);
-                if (i === 0) ctx.moveTo(morphed.x, morphed.y);
-                else ctx.lineTo(morphed.x, morphed.y);
+                if (i === 0) ctx.moveTo(pr.px, pr.py);
+                else ctx.lineTo(pr.px, pr.py);
               }
-              const alpha = Math.min(1, p.history.length / 38);
+              const alpha = Math.min(1, p.history.length / 36);
               ctx.strokeStyle = isDark
                 ? `rgba(255, 122, 26, ${0.48 * alpha})`
                 : `rgba(27, 51, 80, ${0.48 * alpha})`;
@@ -675,14 +534,10 @@ export default function HeroMathCanvas({ className = '' }) {
               ctx.stroke();
             }
 
-            // Head particle with 3D depth corona
             const head = project3D(p.x, p.y, p.z - centerZ, cx, cy, scale, s.rotX, s.rotY);
-            const morphedHead = applyPointerForce(head.px, head.py);
-            const radius = Math.max(1.2, 2.2 * head.scale);
-
             ctx.fillStyle = secondaryColor;
             ctx.beginPath();
-            ctx.arc(morphedHead.x, morphedHead.y, radius, 0, Math.PI * 2);
+            ctx.arc(head.px, head.py, 1.8 * head.scale, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -690,9 +545,10 @@ export default function HeroMathCanvas({ className = '' }) {
         }
 
         // ==========================================
-        // MODE 3: AIZAWA DYNAMICAL TORUS VORTEX
+        // MODE 3: AIZAWA DYNAMICAL ATTRACTOR
         // ==========================================
-        if (mode === 'aizawa' || (tr.active && (tr.fromMode === 'aizawa' || tr.toMode === 'aizawa'))) {
+        const aizawaAlpha = getAlpha('aizawa');
+        if (aizawaAlpha > 0.001) {
           const dt = 0.01;
           const a = 0.95;
           const b = 0.7;
@@ -701,14 +557,9 @@ export default function HeroMathCanvas({ className = '' }) {
           const e = 0.25;
           const f = 0.1;
           const scale = Math.min(width, height) * 0.22;
-          const modeAlpha = tr.active
-            ? tr.toMode === 'aizawa'
-              ? smoothstep(transProgress)
-              : 1 - smoothstep(transProgress)
-            : 1;
 
           ctx.save();
-          ctx.globalAlpha = modeAlpha;
+          ctx.globalAlpha = aizawaAlpha;
 
           if (isRunningNow && !prefersReducedMotion) {
             for (let p of s.aizawaParticles) {
@@ -726,7 +577,7 @@ export default function HeroMathCanvas({ className = '' }) {
               p.z += dz * dt;
 
               p.history.push({ x: p.x, y: p.y, z: p.z });
-              if (p.history.length > 32) p.history.shift();
+              if (p.history.length > 30) p.history.shift();
             }
           }
 
@@ -736,11 +587,10 @@ export default function HeroMathCanvas({ className = '' }) {
               for (let i = 0; i < p.history.length; i++) {
                 const pt = p.history[i];
                 const pr = project3D(pt.x, pt.y, pt.z, cx, cy, scale, s.rotX, s.rotY);
-                const morphed = applyPointerForce(pr.px, pr.py);
-                if (i === 0) ctx.moveTo(morphed.x, morphed.y);
-                else ctx.lineTo(morphed.x, morphed.y);
+                if (i === 0) ctx.moveTo(pr.px, pr.py);
+                else ctx.lineTo(pr.px, pr.py);
               }
-              const alpha = Math.min(1, p.history.length / 32);
+              const alpha = Math.min(1, p.history.length / 30);
               ctx.strokeStyle = isDark
                 ? `rgba(255, 122, 26, ${0.44 * alpha})`
                 : `rgba(27, 51, 80, ${0.44 * alpha})`;
@@ -749,44 +599,12 @@ export default function HeroMathCanvas({ className = '' }) {
             }
 
             const head = project3D(p.x, p.y, p.z, cx, cy, scale, s.rotX, s.rotY);
-            const morphedHead = applyPointerForce(head.px, head.py);
             ctx.fillStyle = secondaryColor;
             ctx.beginPath();
-            ctx.arc(morphedHead.x, morphedHead.y, 1.8 * head.scale, 0, Math.PI * 2);
+            ctx.arc(head.px, head.py, 1.6 * head.scale, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          ctx.restore();
-        }
-
-        // ==========================================
-        // 4. TRANSITION MORPHING SWARM
-        // ==========================================
-        if (tr.active && s.morphParticles && s.morphParticles.length > 0) {
-          const t = smoothstep(transProgress);
-          const curlAmp = Math.sin(t * Math.PI) * 22;
-
-          ctx.save();
-          for (let i = 0; i < s.morphParticles.length; i++) {
-            const mp = s.morphParticles[i];
-            const curlX = Math.cos(mp.seed + t * 4) * curlAmp;
-            const curlY = Math.sin(mp.seed + t * 4) * curlAmp;
-            const curlZ = Math.cos(mp.seed * 2) * (curlAmp * 0.6);
-
-            const mx = mp.startX + (mp.targetX - mp.startX) * t + curlX;
-            const my = mp.startY + (mp.targetY - mp.startY) * t + curlY;
-            const mz = mp.startZ + (mp.targetZ - mp.startZ) * t + curlZ;
-
-            const proj = project3D(mx, my, mz, cx, cy, 1, s.rotX, s.rotY);
-            const morphed = applyPointerForce(proj.px, proj.py);
-
-            const particleAlpha = Math.sin(t * Math.PI) * 0.95;
-            ctx.fillStyle = i % 2 === 0 ? primaryColor : secondaryColor;
-            ctx.globalAlpha = Math.max(0, particleAlpha);
-            ctx.beginPath();
-            ctx.arc(morphed.x, morphed.y, mp.size * proj.scale, 0, Math.PI * 2);
-            ctx.fill();
-          }
           ctx.restore();
         }
       }
@@ -811,7 +629,7 @@ export default function HeroMathCanvas({ className = '' }) {
     const handleOrientation = (e) => {
       if (e.beta === null || e.gamma === null) return;
       const s = stateRef.current;
-      if (s.isDragging) return;
+      if (s.isDragging || mode === 'fourier') return;
 
       const targetVelY = (e.gamma || 0) * 0.00035;
       const targetVelX = ((e.beta || 45) - 45) * 0.0003;
@@ -825,36 +643,22 @@ export default function HeroMathCanvas({ className = '' }) {
         return () => window.removeEventListener('deviceorientation', handleOrientation);
       }
     }
-  }, [prefersReducedMotion]);
+  }, [mode, prefersReducedMotion]);
 
-  // Pointer interactions (Touch & Mouse Drag, Hover, Click Ripples)
+  // Pointer interactions (Touch & Mouse Drag)
   const onPointerDown = async (e) => {
-    const rect = canvasRef.current?.getBoundingClientRect();
+    if (mode === 'fourier') return; // Fourier is canonical 2D planar
     const s = stateRef.current;
     s.isDragging = true;
     s.dragX = e.clientX;
     s.dragY = e.clientY;
     setIsInteracting(true);
 
-    if (rect) {
-      const clickX = e.clientX - rect.left;
-      const clickY = e.clientY - rect.top;
-      s.pointerPos = { x: clickX, y: clickY, active: true };
-      s.ripples.push({
-        x: clickX,
-        y: clickY,
-        radius: 4,
-        maxRadius: 100,
-        alpha: 0.55,
-        decay: 0.022,
-      });
-    }
-
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
 
-    // Unlock iOS Safari gyroscope on first touch gesture
+    // Unlock iOS Safari gyroscope on first touch
     if (
       typeof window !== 'undefined' &&
       window.DeviceOrientationEvent &&
@@ -879,16 +683,7 @@ export default function HeroMathCanvas({ className = '' }) {
   };
 
   const onPointerMove = (e) => {
-    const rect = canvasRef.current?.getBoundingClientRect();
     const s = stateRef.current;
-    if (rect) {
-      s.pointerPos = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        active: true,
-      };
-    }
-
     if (!s.isDragging) return;
     const deltaX = e.clientX - s.dragX;
     const deltaY = e.clientY - s.dragY;
@@ -909,16 +704,12 @@ export default function HeroMathCanvas({ className = '' }) {
     } catch {}
   };
 
-  const onPointerLeave = () => {
-    stateRef.current.pointerPos.active = false;
-  };
-
   const handleReset = () => {
     const targetConfig = MODES.find((m) => m.id === mode) || MODES[0];
     stateRef.current.rotX = targetConfig.canonicalRot.rotX;
     stateRef.current.rotY = targetConfig.canonicalRot.rotY;
-    stateRef.current.velX = 0.0018;
-    stateRef.current.velY = 0.0035;
+    stateRef.current.velX = 0.0015;
+    stateRef.current.velY = 0.003;
     initSimulation();
   };
 
@@ -991,7 +782,7 @@ export default function HeroMathCanvas({ className = '' }) {
         </div>
       </div>
 
-      {/* Main Interactive Canvas — Watermarks (+Z / Phase, Infinitus Math Engine) removed for pristine focus */}
+      {/* Main Interactive Canvas — Clean, crisp, mathematical, watermark-free */}
       <div className="relative mt-3 w-full h-[260px] sm:h-[290px] md:h-[320px] rounded-xl overflow-hidden bg-bg/50 border border-fg/5">
         <canvas
           ref={canvasRef}
@@ -999,9 +790,12 @@ export default function HeroMathCanvas({ className = '' }) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          onPointerLeave={onPointerLeave}
           className={`w-full h-full block touch-none ${
-            isInteracting ? 'cursor-grabbing' : 'cursor-grab'
+            mode === 'fourier'
+              ? 'cursor-default'
+              : isInteracting
+              ? 'cursor-grabbing'
+              : 'cursor-grab'
           }`}
           aria-hidden="true"
         />
@@ -1012,12 +806,12 @@ export default function HeroMathCanvas({ className = '' }) {
             <span className="w-1.5 h-1.5 rounded-full bg-sunset" />
             <span>PAUSED</span>
           </div>
-        ) : (
+        ) : mode !== 'fourier' ? (
           <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-muted bg-bg/90 px-2 py-0.5 rounded border border-fg/10 select-none flex items-center gap-1.5 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-            <span>3D Interactive · Drag / Hover</span>
+            <span>Drag to rotate 3D</span>
           </div>
-        )}
+        ) : null}
       </div>
 
       {/* Mathematical Caption & Live Formula Bar (Streamlined, clean editorial presentation) */}

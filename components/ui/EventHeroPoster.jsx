@@ -134,12 +134,12 @@ export default function EventHeroPoster({ event, allPhotos = [] }) {
     allPhotos.length > 0
       ? allPhotos
       : [
-          {
-            src: event.coverImageUrl,
-            caption: `${event.title} — Official Poster`,
-            date: event.eventDate,
-          },
-        ];
+        {
+          src: event.coverImageUrl,
+          caption: `${event.title} — Official Poster`,
+          date: event.eventDate,
+        },
+      ];
 
   return (
     <>
