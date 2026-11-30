@@ -17,17 +17,17 @@ describe('Mathematical Knowledge Graph (Feature 1C)', () => {
     }
   });
 
-  it('builds a connected graph topology for all 46 bundled events', () => {
+  it('builds a connected graph topology for all 47 bundled events', () => {
     const { nodes, links, nodeIndex } = buildKnowledgeGraph(EVENTS, 1000, 700);
 
-    // 6 domain hubs + 46 events = 52 total nodes
-    assert.equal(nodes.length, 52, 'Graph must contain exactly 52 nodes (6 domains + 46 events)');
+    // 6 domain hubs + 47 events = 53 total nodes
+    assert.equal(nodes.length, 53, 'Graph must contain exactly 53 nodes (6 domains + 47 events)');
 
     const domainNodes = nodes.filter((n) => n.type === 'domain');
     const eventNodes = nodes.filter((n) => n.type === 'event');
 
     assert.equal(domainNodes.length, 6, 'Must have 6 domain hub nodes');
-    assert.equal(eventNodes.length, 46, 'Must have 46 event nodes');
+    assert.equal(eventNodes.length, 47, 'Must have 47 event nodes');
 
     // Verify all nodes exist in index
     for (const node of nodes) {
@@ -70,11 +70,11 @@ describe('Mathematical Knowledge Graph (Feature 1C)', () => {
   });
 
   it('guarantees zero duplicate event nodes even when duplicate event payloads are supplied', () => {
-    const duplicatePayload = [...EVENTS, ...EVENTS]; // 92 events
+    const duplicatePayload = [...EVENTS, ...EVENTS]; // 94 events
     const { nodes } = buildKnowledgeGraph(duplicatePayload, 1000, 700);
 
     const eventNodes = nodes.filter((n) => n.type === 'event');
-    assert.equal(eventNodes.length, 46, 'Must strictly deduplicate events to exactly 46 nodes');
+    assert.equal(eventNodes.length, 47, 'Must strictly deduplicate events to exactly 47 nodes');
 
     const ids = new Set();
     for (const node of nodes) {

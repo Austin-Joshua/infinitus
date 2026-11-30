@@ -10,9 +10,9 @@ describe('Command Palette Search Index & Algorithm (Feature 3A)', () => {
     assert.ok(Array.isArray(index), 'Index must be an array');
     assert.ok(index.length >= 65, `Expected at least 65 indexed items, got ${index.length}`);
 
-    // Verify all 46 events are indexed
+    // Verify all 47 events are indexed
     const eventItems = index.filter((item) => item.group === 'Events');
-    assert.equal(eventItems.length, 46, 'All 46 events must be indexed');
+    assert.equal(eventItems.length, 47, 'All 47 events must be indexed');
 
     // Verify all members are indexed
     const memberItems = index.filter((item) => item.group === 'Team Members');
