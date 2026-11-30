@@ -44,24 +44,24 @@ const MODES = [
     id: 'fourier',
     name: 'Fourier (∞)',
     tag: 'Harmonic Analysis',
+    desc: 'Harmonic epicycles synthesizing Lemniscate of Bernoulli',
     formula: 'f(t) = ∑ Cₖ · e^{i k ω t} · Tracing Lemniscate (∞)',
-    desc: 'Harmonic epicycles synthesizing the Lemniscate of Bernoulli',
     canonicalRot: { rotX: 0, rotY: 0 },
   },
   {
     id: 'lorenz',
     name: 'Lorenz',
     tag: 'Chaos Theory',
+    desc: 'Chaotic strange attractor & butterfly manifolds',
     formula: 'dx/dt = σ(y - x) · dy/dt = x(ρ - z) - y · dz/dt = xy - βz',
-    desc: '3D strange attractor illustrating deterministic chaos & butterfly manifolds',
-    canonicalRot: { rotX: 0.25, rotY: 0.55 },
+    canonicalRot: { rotX: 0.32, rotY: 0.65 },
   },
   {
     id: 'aizawa',
     name: 'Aizawa',
     tag: 'Dynamical Systems',
+    desc: 'Spherical torus attractor with interior spiral vortex',
     formula: 'dz/dt = c + az - z³/3 - (x² + y²)(1 + ez) + fzx³',
-    desc: 'Volumetric spherical torus attractor with interior spiral vortex',
     canonicalRot: { rotX: 0.40, rotY: -0.38 },
   },
 ];
@@ -116,7 +116,7 @@ export default function HeroMathCanvas({ className = '' }) {
       s.dftHarmonics = computeLemniscateDFT(256, 110);
     }
 
-    // 1. Reset Lorenz 3D Swarm (70 particles evenly distributed across dual butterfly wings)
+    // 1. Reset Lorenz 3D Swarm (28 particles evenly distributed across dual butterfly wings)
     const dt = 0.008;
     const sigma = 10;
     const rho = 28;
@@ -130,16 +130,16 @@ export default function HeroMathCanvas({ className = '' }) {
     }
 
     s.lorenzParticles = [];
-    for (let p = 0; p < 70; p++) {
+    for (let p = 0; p < 28; p++) {
       const history = [];
-      for (let sStep = 0; sStep < 38; sStep++) {
+      for (let sStep = 0; sStep < 28; sStep++) {
         const dx = sigma * (ly - lx);
         const dy = lx * (rho - lz) - ly;
         const dz = lx * ly - beta * lz;
         lx += dx * dt; ly += dy * dt; lz += dz * dt;
         history.push({ x: lx, y: lz - 25, z: ly });
       }
-      for (let sStep = 0; sStep < 25; sStep++) {
+      for (let sStep = 0; sStep < 65; sStep++) {
         const dx = sigma * (ly - lx);
         const dy = lx * (rho - lz) - ly;
         const dz = lx * ly - beta * lz;
@@ -502,7 +502,7 @@ export default function HeroMathCanvas({ className = '' }) {
           const sigma = 10;
           const rho = 28;
           const beta = 8 / 3;
-          const scale = Math.min(width, height) * 0.021;
+          const scale = Math.min(width, height) * 0.0155;
 
           ctx.save();
           ctx.globalAlpha = lorenzAlpha;
@@ -517,7 +517,7 @@ export default function HeroMathCanvas({ className = '' }) {
               p.z += dz * dt;
 
               p.history.push({ x: p.x, y: p.z - 25, z: p.y });
-              if (p.history.length > 38) p.history.shift();
+              if (p.history.length > 28) p.history.shift();
             }
           }
 
@@ -530,11 +530,11 @@ export default function HeroMathCanvas({ className = '' }) {
                 if (i === 0) ctx.moveTo(pr.px, pr.py);
                 else ctx.lineTo(pr.px, pr.py);
               }
-              const alpha = Math.min(1, p.history.length / 38);
+              const alpha = Math.min(1, p.history.length / 28);
               ctx.strokeStyle = isDark
                 ? `rgba(255, 122, 26, ${0.52 * alpha})`
                 : `rgba(27, 51, 80, ${0.52 * alpha})`;
-              ctx.lineWidth = 1.35;
+              ctx.lineWidth = 1.3;
               ctx.stroke();
             }
 
@@ -728,7 +728,7 @@ export default function HeroMathCanvas({ className = '' }) {
     >
       {/* Blueprint Header: Mode Switcher Pills & Play/Reset Controls */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-fg/10">
-        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
+        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar min-w-0" role="tablist">
           {MODES.map((m) => {
             const isActive = m.id === mode;
             return (
@@ -737,7 +737,7 @@ export default function HeroMathCanvas({ className = '' }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSwitchMode(m.id)}
-                className={`px-2.5 py-1 text-[11px] sm:text-xs font-mono rounded-lg transition-all whitespace-nowrap active:scale-95 ${
+                className={`px-2.5 py-1 text-[11px] sm:text-xs font-mono rounded-lg transition-all whitespace-nowrap active:scale-95 shrink-0 ${
                   isActive
                     ? 'bg-accent text-btn-fg font-semibold shadow-sm'
                     : 'text-muted hover:text-fg hover:bg-fg/5'
@@ -750,7 +750,7 @@ export default function HeroMathCanvas({ className = '' }) {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 ml-1">
           <button
             onClick={() => {
               setIsRunning(!isRunning);
@@ -806,12 +806,12 @@ export default function HeroMathCanvas({ className = '' }) {
 
         {/* Status / Drag Hint */}
         {!isRunning ? (
-          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-sunset bg-bg/90 px-2 py-0.5 rounded border border-sunset/30 select-none flex items-center gap-1.5 font-semibold shadow-sm">
+          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-sunset bg-bg/90 px-2 py-0.5 rounded border border-sunset/30 select-none flex items-center gap-1.5 font-semibold shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-sunset" />
             <span>PAUSED</span>
           </div>
         ) : mode !== 'fourier' ? (
-          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-muted bg-bg/90 px-2 py-0.5 rounded border border-fg/10 select-none flex items-center gap-1.5 shadow-sm">
+          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-muted bg-bg/90 px-2 py-0.5 rounded border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             <span>Drag to rotate 3D</span>
           </div>
@@ -819,13 +819,13 @@ export default function HeroMathCanvas({ className = '' }) {
       </div>
 
       {/* Mathematical Caption & Live Formula Bar (Streamlined, clean editorial presentation) */}
-      <div className="mt-3 pt-2.5 border-t border-fg/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 text-xs">
+      <div className="mt-3 pt-2.5 border-t border-fg/10 flex flex-col justify-between gap-1 text-xs">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-mono text-[11px] font-semibold text-accent uppercase tracking-wider shrink-0">
+          <div className="flex items-center gap-x-2 gap-y-0.5 overflow-hidden">
+            <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-accent uppercase tracking-wider shrink-0">
               {activeMode.tag}
             </span>
-            <span className="text-muted/40 hidden sm:inline" aria-hidden="true">·</span>
+            <span className="text-muted/40" aria-hidden="true">·</span>
             <span className="font-medium text-fg text-xs truncate">{activeMode.desc}</span>
           </div>
           <p className="font-mono text-[10px] sm:text-[11px] text-muted truncate mt-0.5" title={activeMode.formula}>
