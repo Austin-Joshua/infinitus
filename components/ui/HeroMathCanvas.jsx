@@ -722,13 +722,13 @@ export default function HeroMathCanvas({ className = '' }) {
   return (
     <div
       ref={containerRef}
-      className={`card relative overflow-hidden rounded-2xl border border-fg/15 bg-card p-4 sm:p-5 shadow-xl transition-all ${className}`}
+      className={`card relative overflow-hidden rounded-2xl border border-fg/15 bg-card p-3 sm:p-5 shadow-xl transition-all w-full min-w-0 max-w-full ${className}`}
       role="region"
       aria-label="Interactive mathematical visualizer: 3D chaotic attractors and Fourier epicycles"
     >
       {/* Blueprint Header: Mode Switcher Pills & Play/Reset Controls */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-fg/10">
-        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar min-w-0" role="tablist">
+      <div className="flex items-center justify-between gap-1.5 pb-2.5 sm:pb-3 border-b border-fg/10 w-full min-w-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1" role="tablist">
           {MODES.map((m) => {
             const isActive = m.id === mode;
             return (
@@ -737,7 +737,7 @@ export default function HeroMathCanvas({ className = '' }) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSwitchMode(m.id)}
-                className={`px-2.5 py-1 text-[11px] sm:text-xs font-mono rounded-lg transition-all whitespace-nowrap active:scale-95 shrink-0 ${
+                className={`px-2 py-1 text-[10.5px] sm:text-xs font-mono rounded-lg transition-all whitespace-nowrap active:scale-95 shrink-0 ${
                   isActive
                     ? 'bg-accent text-btn-fg font-semibold shadow-sm'
                     : 'text-muted hover:text-fg hover:bg-fg/5'
@@ -750,7 +750,7 @@ export default function HeroMathCanvas({ className = '' }) {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1.5 shrink-0 ml-1">
+        <div className="flex items-center gap-1 shrink-0 ml-1">
           <button
             onClick={() => {
               setIsRunning(!isRunning);
@@ -806,17 +806,17 @@ export default function HeroMathCanvas({ className = '' }) {
 
         {/* Status / Drag Hint — Unified position, curved pill style across all modes */}
         {!isRunning ? (
-          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[10px] font-mono text-sunset bg-bg/90 px-2.5 py-0.5 rounded-full border border-sunset/30 select-none flex items-center gap-1.5 font-semibold shadow-sm z-10">
+          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[9.5px] sm:text-[10px] font-mono text-sunset bg-bg/90 px-2.5 py-0.5 rounded-full border border-sunset/30 select-none flex items-center gap-1.5 font-semibold shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-sunset" />
             <span>PAUSED</span>
           </div>
         ) : mode === 'fourier' ? (
-          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[10px] font-mono text-muted bg-bg/90 px-2.5 py-0.5 rounded-full border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
+          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[9.5px] sm:text-[10px] font-mono text-muted bg-bg/90 px-2.5 py-0.5 rounded-full border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             <span>Harmonic Epicycles</span>
           </div>
         ) : (
-          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[10px] font-mono text-muted bg-bg/90 px-2.5 py-0.5 rounded-full border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
+          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[9.5px] sm:text-[10px] font-mono text-muted bg-bg/90 px-2.5 py-0.5 rounded-full border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             <span>Drag to rotate 3D</span>
           </div>
@@ -824,9 +824,9 @@ export default function HeroMathCanvas({ className = '' }) {
       </div>
 
       {/* Mathematical Caption & Live Formula Bar (Streamlined, clean editorial presentation) */}
-      <div className="mt-3 pt-2.5 border-t border-fg/10 flex flex-col justify-between gap-1 text-xs">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-x-2 gap-y-0.5 overflow-hidden">
+      <div className="mt-2.5 sm:mt-3 pt-2 sm:pt-2.5 border-t border-fg/10 flex flex-col justify-between gap-1 text-xs w-full min-w-0">
+        <div className="min-w-0 flex-1 w-full">
+          <div className="flex items-center gap-x-2 gap-y-0.5 overflow-hidden w-full">
             <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-accent uppercase tracking-wider shrink-0">
               {activeMode.tag}
             </span>

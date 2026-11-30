@@ -65,8 +65,8 @@ export default function Hero({ stats = [] }) {
       )}
 
       <div className="container-x relative">
-        <div className="grid gap-8 sm:gap-10 pt-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16">
-          <div className="text-center lg:text-left mx-auto lg:mx-0 max-w-xl lg:max-w-none">
+        <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-8 sm:gap-10 pt-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16">
+          <div className="w-full min-w-0 max-w-xl lg:max-w-none text-center lg:text-left mx-auto lg:mx-0">
             <motion.h1
               {...rise(0.3)}
               className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-fg leading-[1.18] heading-balance break-words"
@@ -81,7 +81,7 @@ export default function Hero({ stats = [] }) {
                 <SplitText text="meets innovation" by="word" stagger={0.012} delay={0.024} />
               </span>
             </motion.h1>
-            <motion.p {...rise(0.5)} className="lede mt-4 sm:mt-5 max-w-lg mx-auto lg:mx-0 text-sm sm:text-base leading-relaxed">
+            <motion.p {...rise(0.5)} className="lede mt-4 sm:mt-5 max-w-lg mx-auto lg:mx-0 text-sm sm:text-base leading-relaxed break-words">
               {COPY.hero.support}
             </motion.p>
             <motion.div {...rise(0.65)} className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-4 max-w-full">
@@ -121,16 +121,16 @@ export default function Hero({ stats = [] }) {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35, ease: EASE.out }}
             style={{ y: isMobile ? 0 : figureY }}
-            className="flex items-center justify-center max-w-xl mx-auto lg:max-w-none w-full"
+            className="flex items-center justify-center max-w-xl lg:max-w-none w-full min-w-0"
           >
-            <HeroMathCanvas className="w-full" />
+            <HeroMathCanvas className="w-full min-w-0" />
           </motion.div>
         </div>
 
         {stats.length > 0 && (
-          <motion.dl {...rise(0.8)} className="card mt-10 sm:mt-12 grid grid-cols-3 rounded-2xl p-3.5 sm:p-6">
+          <motion.dl {...rise(0.8)} className="card mt-10 sm:mt-12 grid grid-cols-3 rounded-2xl p-3 sm:p-6 w-full min-w-0">
             {stats.map((stat, i) => (
-              <div key={stat.label} className={`flex flex-col-reverse py-2 sm:py-3 ${i ? 'border-l border-fg/10 pl-3 sm:pl-8' : ''}`}>
+              <div key={stat.label} className={`flex flex-col-reverse py-2 sm:py-3 min-w-0 ${i ? 'border-l border-fg/10 pl-2 sm:pl-8' : ''}`}>
                 <dt className="mt-1 text-[10px] sm:text-xs text-muted font-mono truncate sm:overflow-visible">{stat.label}</dt>
                 <dd className="font-heading text-xl sm:text-3xl lg:text-5xl font-bold text-fg tabular-nums">
                   <Counter value={stat.value} />
