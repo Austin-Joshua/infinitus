@@ -38,7 +38,7 @@ export default function GalleryGrid({ photos = [] }) {
             key={photo.src}
             type="button"
             onClick={() => openLightbox(i)}
-            className="card card-hover group relative flex aspect-[4/3] w-full cursor-pointer flex-col overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-transform duration-200 active:scale-[0.98]"
+            className="card card-hover group relative flex aspect-[4/3] w-full cursor-pointer flex-col overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-transform duration-200 active:scale-[0.98] skeleton-shimmer"
             aria-label={`View photo: ${photo.caption}`}
             aria-haspopup="dialog"
           >

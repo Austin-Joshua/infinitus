@@ -379,7 +379,7 @@ export function MemberDetailModal({ member, open, onClose, titleId }) {
                 {/* Mobile header (poster + identity in one row) / Desktop poster column */}
                 <div className="flex items-center gap-3.5 sm:block sm:w-[210px] md:sm:w-[240px] sm:shrink-0">
                   <div className="w-[88px] sm:w-full shrink-0">
-                    <div className="relative aspect-[240/309] w-full overflow-hidden rounded-xl border border-sunset-orange/30 bg-bg/60 shadow-md shadow-sunset-orange/10">
+                    <div className="relative aspect-[240/309] w-full overflow-hidden rounded-xl border border-sunset-orange/30 bg-bg/60 shadow-md shadow-sunset-orange/10 skeleton-shimmer">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={member.posterUrl}
@@ -670,7 +670,7 @@ export default function MemberCard({ member, onOpen }) {
               /* Core Member with Official Poster */
               <div className="flex h-full w-full flex-col items-center justify-between">
                 <div
-                  className="relative aspect-[240/309] w-full max-w-[155px] sm:max-w-[170px] shrink-0 overflow-hidden rounded-lg border border-sunset-orange/30 bg-bg/60 shadow-md group/poster cursor-pointer"
+                  className="relative aspect-[240/309] w-full max-w-[155px] sm:max-w-[170px] shrink-0 overflow-hidden rounded-lg border border-sunset-orange/30 bg-bg/60 shadow-md group/poster cursor-pointer skeleton-shimmer"
                   onClick={handleOpenDetail}
                   title="Click to view full poster"
                 >

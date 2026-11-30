@@ -180,7 +180,7 @@ export default function EventHeroPoster({ event, allPhotos = [] }) {
           {/* Depth Layer 1: Poster Artwork Image (translateZ: 14px) */}
           <div
             style={{ transform: 'translateZ(14px)' }}
-            className="relative h-full w-full overflow-hidden rounded-lg shadow-2xl shadow-black/40"
+            className="relative h-full w-full overflow-hidden rounded-lg shadow-2xl shadow-black/40 skeleton-shimmer"
           >
             <Image
               src={event.coverImageUrl}

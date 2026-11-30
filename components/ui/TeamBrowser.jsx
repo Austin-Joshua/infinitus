@@ -101,22 +101,45 @@ export default function TeamBrowser({ members }) {
 
       {/* Member Cards Grid with Dynamic Key Transition (Fixes Bug #2: Category Switching) */}
       <AnimatePresence mode="wait">
-        <motion.div
-          key={selectedTeam}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6"
-        >
-          {filteredMembers.map((member) => (
-            <MemberCard
-              key={member.id}
-              member={member}
-              onOpen={(m) => setActiveMember(m)}
-            />
-          ))}
-        </motion.div>
+        {filteredMembers.length === 0 ? (
+          <motion.div
+            key="empty"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="card p-8 sm:p-12 text-center rounded-2xl border border-dashed border-sunset-orange/30 bg-card/60"
+          >
+            <p className="font-mono text-sm text-muted">
+              No members listed under <span className="font-semibold text-sunset-orange">{selectedTeam}</span>.
+            </p>
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => handleSelectTeam('All')}
+                className="btn-ghost !px-4 !py-2 text-xs active:scale-95"
+              >
+                View All Committees
+              </button>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key={selectedTeam}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6"
+          >
+            {filteredMembers.map((member) => (
+              <MemberCard
+                key={member.id}
+                member={member}
+                onOpen={(m) => setActiveMember(m)}
+              />
+            ))}
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* Detailed Modal on Card Click */}

@@ -51,7 +51,7 @@ export default function EventCard({ event }) {
         tabIndex={-1}
       />
 
-      <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-fg/15 bg-bg-2/40">
+      <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-fg/15 bg-bg-2/40 skeleton-shimmer">
         <EventPoster
           event={event}
           sizes="(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

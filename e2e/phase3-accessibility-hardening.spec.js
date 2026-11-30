@@ -39,6 +39,7 @@ test.describe('Phase 3 Component Refinements & Accessibility Hardening', () => {
     // Focus and click the 2025 milestone card
     const firstCard = journeySection.locator('[data-year="2025"]');
     await expect(firstCard).toBeVisible();
+    await firstCard.scrollIntoViewIfNeeded();
     await firstCard.click();
 
     // Modal opens and finishes transition

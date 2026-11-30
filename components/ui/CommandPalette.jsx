@@ -169,17 +169,48 @@ export default function CommandPalette() {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [toastMessage, setToastMessage] = useState(null);
+  const [toastUndo, setToastUndo] = useState(null);
+  const [recentIds, setRecentIds] = useState([]);
 
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const toastTimeoutRef = useRef(null);
+
+  // Load recent commands from localStorage on open
+  useEffect(() => {
+    if (typeof window !== 'undefined' && isOpen) {
+      try {
+        const raw = localStorage.getItem('infinitus_recent_commands');
+        if (raw) setRecentIds(JSON.parse(raw));
+      } catch (e) {}
+    }
+  }, [isOpen]);
 
   // Pre-index items once
   const allItems = useMemo(() => buildSearchIndex(EVENTS, MEMBERS), []);
 
   // Filtered & grouped items
   const results = useMemo(() => searchIndex(query, allItems, 30), [query, allItems]);
-  const groupedResults = useMemo(() => groupResults(results), [results]);
+  const groupedResults = useMemo(() => {
+    const grouped = groupResults(results);
+    if (!query && recentIds.length > 0) {
+      const recents = recentIds
+        .map((id) => allItems.find((it) => it.id === id))
+        .filter(Boolean);
+      if (recents.length > 0) {
+        return [
+          {
+            key: 'recent',
+            title: 'Recent Searches',
+            items: recents,
+            isRecent: true,
+          },
+          ...grouped,
+        ];
+      }
+    }
+    return grouped;
+  }, [results, query, recentIds, allItems]);
 
   // Flattened ordered list for linear keyboard indexing
   const flatItems = useMemo(() => {
@@ -211,13 +242,27 @@ export default function CommandPalette() {
     playCloseModal();
   }, []);
 
-  // Toast feedback helper
-  const showToast = useCallback((msg) => {
+  // Toast feedback helper with optional undo callback
+  const showToast = useCallback((msg, undoFn = null) => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     setToastMessage(msg);
+    setToastUndo(() => undoFn);
     toastTimeoutRef.current = setTimeout(() => {
       setToastMessage(null);
-    }, 2400);
+      setToastUndo(null);
+    }, 3200);
+  }, []);
+
+  // Record item in recent searches
+  const recordRecent = useCallback((item) => {
+    if (!item?.id) return;
+    try {
+      setRecentIds((prev) => {
+        const updated = [item.id, ...prev.filter((id) => id !== item.id)].slice(0, 5);
+        localStorage.setItem('infinitus_recent_commands', JSON.stringify(updated));
+        return updated;
+      });
+    } catch (e) {}
   }, []);
 
   // Action execution
@@ -226,17 +271,23 @@ export default function CommandPalette() {
       if (!item) return;
 
       playClick();
+      recordRecent(item);
 
       // Handle custom actions
       if (item.action) {
         switch (item.action) {
           case 'toggle-theme':
             toggleTheme();
-            showToast('Theme switched!');
+            showToast('Theme switched!', () => toggleTheme());
             break;
           case 'toggle-sound': {
             const next = toggleSound();
-            showToast(next ? 'Harmonic sound effects unmuted' : 'Harmonic sound effects muted');
+            showToast(
+              next ? 'Harmonic sound effects unmuted' : 'Harmonic sound effects muted',
+              () => {
+                toggleSound();
+              }
+            );
             break;
           }
           case 'set-math-lorenz':
@@ -296,7 +347,7 @@ export default function CommandPalette() {
         closePalette();
       }
     },
-    [router, toggleTheme, closePalette, showToast]
+    [router, toggleTheme, closePalette, showToast, recordRecent]
   );
 
   // Global keyboard shortcuts (Cmd+K, Ctrl+K, '/')
@@ -429,7 +480,7 @@ export default function CommandPalette() {
 
   return (
     <>
-      {/* Toast Notification */}
+      {/* Toast Notification with Undo Action */}
       <AnimatePresence>
         {toastMessage && (
           <motion.div
@@ -439,8 +490,21 @@ export default function CommandPalette() {
             exit={{ opacity: 0, y: 10, scale: 0.9 }}
             className="fixed bottom-6 right-6 z-[120] flex items-center gap-2 rounded-xl border border-sunset-orange/40 bg-card px-4 py-2.5 shadow-xl"
           >
-            <CheckIcon className="h-4 w-4 text-sunset-orange" />
+            <CheckIcon className="h-4 w-4 text-sunset-orange shrink-0" />
             <span className="font-mono text-xs font-semibold text-fg">{toastMessage}</span>
+            {toastUndo && (
+              <button
+                type="button"
+                onClick={() => {
+                  toastUndo();
+                  setToastMessage(null);
+                  setToastUndo(null);
+                }}
+                className="ml-2 rounded-md bg-sunset-orange/15 px-2 py-0.5 font-mono text-[11px] font-bold text-sunset-orange hover:bg-sunset-orange/25 transition-colors cursor-pointer"
+              >
+                Undo
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -496,11 +560,16 @@ export default function CommandPalette() {
                   <button
                     type="button"
                     onClick={() => {
+                      const prev = query;
                       setQuery('');
+                      showToast('Search query cleared', () => {
+                        setQuery(prev);
+                        inputRef.current?.focus();
+                      });
                       inputRef.current?.focus();
                     }}
                     aria-label="Clear search query"
-                    className="mr-2 p-1 text-muted hover:text-fg transition-colors"
+                    className="mr-2 p-1 text-muted hover:text-fg transition-colors cursor-pointer"
                   >
                     <CloseIcon className="h-4 w-4" />
                   </button>
@@ -508,7 +577,7 @@ export default function CommandPalette() {
 
                 <kbd
                   onClick={closePalette}
-                  className="hidden sm:inline-flex cursor-pointer items-center justify-center rounded border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted hover:text-fg transition-colors shadow-sm"
+                  className="hidden sm:inline-flex cursor-pointer items-center justify-center rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted hover:text-fg transition-colors shadow-sm"
                 >
                   ESC
                 </kbd>
@@ -516,7 +585,7 @@ export default function CommandPalette() {
                   type="button"
                   onClick={closePalette}
                   aria-label="Close command palette"
-                  className="sm:hidden p-1 text-muted hover:text-fg transition-colors ml-1"
+                  className="sm:hidden p-1 text-muted hover:text-fg transition-colors ml-1 cursor-pointer"
                 >
                   <CloseIcon className="h-5 w-5" />
                 </button>
@@ -530,24 +599,62 @@ export default function CommandPalette() {
                 aria-label="Search suggestions and results"
               >
                 {flatItems.length === 0 ? (
-                  <div className="py-12 px-6 text-center">
+                  <div className="py-10 px-6 text-center">
+                    <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-sunset-orange/15 text-sunset-orange">
+                      <SearchIcon className="h-5 w-5" />
+                    </div>
                     <p className="font-mono text-sm text-muted">
                       No mathematical events, members, or actions match{' '}
                       <span className="font-semibold text-sunset-orange">&quot;{query}&quot;</span>
                     </p>
                     <p className="mt-2 text-xs text-muted/70">
-                      Try searching for <span className="font-mono text-fg">Ramanujan</span>,{' '}
-                      <span className="font-mono text-fg">Matrix</span>,{' '}
-                      <span className="font-mono text-fg">Hackathon</span>, or{' '}
-                      <span className="font-mono text-fg">President</span>.
+                      Try searching by keyword or select a recommendation:
                     </p>
+                    <div className="mt-3.5 flex flex-wrap justify-center gap-1.5">
+                      {['Ramanujan', 'Hackathon', 'Scilab', 'President', 'Lorenz', 'Sound'].map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => {
+                            setQuery(suggestion);
+                            inputRef.current?.focus();
+                          }}
+                          className="chip border-sunset-orange/30 text-sunset-orange hover:border-sunset-orange hover:bg-sunset-orange/10 cursor-pointer active:scale-95 transition-all"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 ) : (
                   groupedResults.map((group) => {
                     return (
                       <div key={group.key} className="py-1.5">
-                        <div className="px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-muted">
-                          {group.title} ({group.items.length})
+                        <div className="flex items-center justify-between px-3 py-1">
+                          <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted">
+                            {group.title} ({group.items.length})
+                          </span>
+                          {group.isRecent && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const prev = recentIds;
+                                setRecentIds([]);
+                                try {
+                                  localStorage.removeItem('infinitus_recent_commands');
+                                } catch (e) {}
+                                showToast('Recent searches cleared', () => {
+                                  setRecentIds(prev);
+                                  try {
+                                    localStorage.setItem('infinitus_recent_commands', JSON.stringify(prev));
+                                  } catch (e) {}
+                                });
+                              }}
+                              className="text-[10px] font-mono text-muted hover:text-sunset-orange transition-colors cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          )}
                         </div>
                         <div className="mt-0.5 space-y-0.5">
                           {group.items.map((item) => {
@@ -563,7 +670,7 @@ export default function CommandPalette() {
                                 aria-selected={isSelected}
                                 onClick={() => executeItem(item)}
                                 onMouseEnter={() => setActiveIndex(globalIndex)}
-                                className={`group flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
+                                className={`group flex w-full items-center justify-between gap-3 nested-r-2xl-p2 rounded-lg px-3 py-2 text-left transition-all active:scale-[0.99] cursor-pointer ${
                                   isSelected
                                     ? 'bg-sunset-orange/15 text-sunset-orange border-l-2 border-sunset-orange shadow-sm'
                                     : 'text-fg hover:bg-fg/5'
@@ -571,7 +678,7 @@ export default function CommandPalette() {
                               >
                                 <div className="flex items-center gap-3 min-w-0">
                                   <div
-                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${
                                       isSelected
                                         ? 'border-sunset-orange/60 bg-sunset-orange/20 text-sunset-orange'
                                         : 'border-border/60 bg-card text-muted group-hover:text-fg'
