@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { motion } from 'framer-motion';
 import { EASE, introDelay } from '@/lib/motion';
 
@@ -45,12 +45,14 @@ export default function SplitText({
     >
       <span className="sr-only">{text}</span>
       {pieces.map((p, i) => (
-        <span key={i} aria-hidden="true" className="-my-[0.15em] inline-block overflow-hidden py-[0.15em] align-bottom">
-          <motion.span variants={piece} className={`inline-block ${pieceClassName}`}>
-            {p}
-          </motion.span>
-          {by === 'word' && i < pieces.length - 1 && ' '}
-        </span>
+        <Fragment key={i}>
+          <span aria-hidden="true" className="-my-[0.15em] inline-block overflow-hidden py-[0.15em] align-bottom">
+            <motion.span variants={piece} className={`inline-block ${pieceClassName}`}>
+              {p}
+            </motion.span>
+          </span>
+          {by === 'word' && i < pieces.length - 1 && ' '}
+        </Fragment>
       ))}
     </Component>
   );

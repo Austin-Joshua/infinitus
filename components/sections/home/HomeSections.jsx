@@ -478,24 +478,13 @@ export function HomeInstagram() {
                   <div className="mt-3 flex items-center justify-between border-t border-fg/10 pt-2 text-[11px]">
                     <span className="font-mono text-muted">{post.date}</span>
                     <span className="font-mono font-medium text-accent flex items-center gap-1 group-hover:text-sunset-orange transition-colors">
-                      Instagram <span aria-hidden="true">↗</span>
+                      Instagram
                     </span>
                   </div>
                 </div>
               </a>
             </Reveal>
           ))}
-        </div>
-
-        <div className="mt-8 flex justify-center">
-          <a
-            href={SOCIAL.instagram}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="btn-ghost text-xs sm:text-sm inline-flex items-center gap-2"
-          >
-            View more on Instagram <span aria-hidden="true" className="nudge-ne">↗</span>
-          </a>
         </div>
       </div>
     </section>
@@ -523,7 +512,7 @@ export function CtaBand() {
             prefetch={true}
             className="btn-primary text-sm sm:text-base !px-7 !py-3.5 shadow-md"
           >
-            {COPY.home.ctaButton} <span aria-hidden="true" className="nudge">→</span>
+            {COPY.home.ctaButton}
           </Link>
         </Reveal>
       </div>

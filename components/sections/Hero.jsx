@@ -61,7 +61,7 @@ export default function Hero({ stats = [] }) {
           <div className="text-center lg:text-left mx-auto lg:mx-0 max-w-xl lg:max-w-none">
             <motion.h1
               {...rise(0.3)}
-              className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-fg leading-[1.15] heading-balance"
+              className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-fg leading-[1.15] heading-balance break-words"
             >
               <span className="sr-only">
                 INFINITUS, the Mathematics Club of Rajalakshmi Institute of Technology, Chennai:{' '}
@@ -71,7 +71,7 @@ export default function Hero({ stats = [] }) {
             <motion.p {...rise(0.5)} className="lede mt-4 sm:mt-5 max-w-lg mx-auto lg:mx-0 text-sm sm:text-base leading-relaxed">
               {COPY.hero.support}
             </motion.p>
-            <motion.div {...rise(0.65)} className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4">
+            <motion.div {...rise(0.65)} className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-4 max-w-full">
               {/* Primary CTA: Join Club (Direct Google Form Link) */}
               <a
                 href={SOCIAL.recruitmentForm || '/contact'}
@@ -91,13 +91,15 @@ export default function Hero({ stats = [] }) {
                 Follow on Instagram
               </a>
               {/* Tertiary CTA: Text Link */}
-              <Link
-                href="/events"
-                prefetch={true}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted hover:text-fg transition-colors ml-0 sm:ml-1"
-              >
-                Explore events <span aria-hidden="true" className="nudge">→</span>
-              </Link>
+              <div className="w-full sm:w-auto flex justify-center lg:justify-start mt-0.5 sm:mt-0">
+                <Link
+                  href="/events"
+                  prefetch={true}
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted hover:text-fg transition-colors py-1"
+                >
+                  Explore events <span aria-hidden="true" className="nudge">→</span>
+                </Link>
+              </div>
             </motion.div>
           </div>
 

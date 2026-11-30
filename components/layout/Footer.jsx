@@ -47,23 +47,23 @@ export default function Footer() {
               href={SOCIAL.instagram}
               target="_blank"
               rel="noreferrer noopener me"
-              className="inline-flex items-center gap-1 text-muted transition-colors hover:text-accent font-medium"
+              className="inline-flex items-center text-muted transition-colors hover:text-accent font-medium"
             >
-              Instagram <span aria-hidden="true" className="text-[10px]">↗</span>
+              Instagram
             </a>
             <span aria-hidden="true" className="text-fg/20">·</span>
             <a
               href={SOCIAL.queriesForm}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 text-muted transition-colors hover:text-accent font-medium"
+              className="inline-flex items-center text-muted transition-colors hover:text-accent font-medium"
             >
-              Feedback <span aria-hidden="true" className="text-[10px]">↗</span>
+              Feedback
             </a>
             <span aria-hidden="true" className="text-fg/20">·</span>
             <a
               href={`mailto:${SITE.contactEmail}`}
-              className="inline-flex items-center gap-1 text-muted transition-colors hover:text-accent font-medium"
+              className="inline-flex items-center text-muted transition-colors hover:text-accent font-medium"
             >
               {SITE.contactEmail}
             </a>
@@ -72,9 +72,9 @@ export default function Footer() {
               href="https://ritchennai.org"
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 text-muted transition-colors hover:text-accent font-medium"
+              className="inline-flex items-center text-muted transition-colors hover:text-accent font-medium"
             >
-              RIT <span aria-hidden="true" className="text-[10px]">↗</span>
+              RIT
             </a>
           </div>
         </div>
