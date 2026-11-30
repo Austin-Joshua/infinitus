@@ -21,9 +21,9 @@ This audit report represents the final, evidence-driven verification of the INFI
 | :--- | :--- | :--- | :--- |
 | **Node.js Unit & Integration Tests** | 100% Pass Rate | **87 / 87 passed** (0 failing, 0 skipped) | **PASS** |
 | **Playwright Browser & E2E Tests** | 100% Pass Rate | **192 / 192 passed** across 25 suites | **PASS** |
-| **Static Route Generation (Next.js)** | Zero SSG Errors | **107 / 107 pages** prerendered cleanly | **PASS** |
-| **Public Asset Integrity** | Zero Missing / Misnamed | **110 / 110 assets** verified valid | **PASS** |
-| **Link Integrity & Crawler** | 0 Broken Links / 0 404s | **49 pages / 1,863 links** analyzed (0 broken) | **PASS** |
+| **Static Route Generation (Next.js)** | Zero SSG Errors | **113 / 113 pages** prerendered cleanly | **PASS** |
+| **Public Asset Integrity** | Zero Missing / Misnamed | **113 / 113 assets** verified valid | **PASS** |
+| **Link Integrity & Crawler** | 0 Broken Links / 0 404s | **52 pages / 1,980 links** analyzed (0 broken) | **PASS** |
 | **Shared First Load JS (gzip)** | $\le 120.0\text{ kB}$ | **100.6 kB** (19.4 kB headroom) | **PASS** |
 | **Max Route Unique Client JS** | $\le 60.0\text{ kB}$ | **32.5 kB** (Home route) | **PASS** |
 | **Backdrop Blur Occurrences** | $\le 5$ occurrences | **3 / 5 occurrences** utilized | **PASS** |
@@ -115,7 +115,8 @@ The mathematical hero represents the signature academic and visual identity of I
 ### 5.3 Chapter 3: Events (`/events`)
 - **Featured Event Slider:** Horizontal carousel showcasing upcoming flagship events with smooth paging controls, touch-swipe gestures, and indicator dots.
 - **Category Filter & Search:** Real-time search by title, description, and tags, alongside category pills (All, Workshop, Competition, Seminar, Social).
-- **Special Event Route (`/events/escape-the-math-room`):** Fully prerendered SSG page with unique metadata, OpenGraph card, high-resolution poster, rules breakdown, and verified Google Forms registration button.
+- **Upcoming Flagship Route (`/events/ramanujan-reimagined`):** Dedicated event route for the upcoming *Ramanujan Reimagined: Software Innovation Hackathon* scheduled for 15 December 2026 at Wozniak Auditorium, complete with official poster, verified registration form (`https://forms.gle/N2SbtJza6yoiMS2q7`), and dynamic OpenGraph card.
+- **Latest Conducted Challenge Routes:** Full SSG coverage for *Number Hunt: The Mystery of Numbers*, *Aptitude Mania: The Ultimate Brain Battle*, and *Escape the Math Room: The Ultimate Mathematical Adventure*.
 - **1-Click Calendar Sync:** Provides instant synchronization with Google Calendar, Outlook, Yahoo Calendar, and RFC 5545 `.ics` download for every event.
 
 ### 5.4 Chapter 4: Team (`/team`)

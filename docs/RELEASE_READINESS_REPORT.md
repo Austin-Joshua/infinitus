@@ -21,12 +21,12 @@ The production deployment at `https://infinitus-seven.vercel.app/` has been thor
 ================================================================================
                       INFINITUS PRODUCTION RELEASE SCORECARD                     
 ================================================================================
-  [✓] Static Page Generation ............. 107 / 107 prerendered (100%)
+  [✓] Static Page Generation ............. 113 / 113 prerendered (100%)
   [✓] Node.js Unit & Integration Tests ...  87 /  87 passed      (100%)
   [✓] Playwright Browser E2E Tests ....... 192 / 192 passed      (100%)
   [✓] Total Automated Test Verifications . 279 / 279 passed      (100%)
-  [✓] Public Asset Verification .......... 110 / 110 valid       (100%)
-  [✓] Deep Link & 404 Crawler ........... 49 routes, 1,863 links (0 broken)
+  [✓] Public Asset Verification .......... 113 / 113 valid       (100%)
+  [✓] Deep Link & 404 Crawler ........... 52 routes, 1,980 links (0 broken)
   [✓] Shared First Load JS (gzip) ........ 100.6 kB  [Limit: 120.0 kB] (PASS)
   [✓] Backdrop Blur Budget Usage ......... 3 / 5 occurrences      (PASS)
   [✓] WCAG 2.2 AA Accessibility .......... Zero violations        (PASS)
@@ -59,10 +59,10 @@ The production deployment at `https://infinitus-seven.vercel.app/` has been thor
 ## 3. Comprehensive Verification Scorecards
 
 ### 3.1 Static Route Generation Scorecard
-Next.js production build (`next build`) compiled 107 static pages and endpoints with zero warnings or hydration errors:
+Next.js production build (`next build`) compiled 113 static pages and endpoints with zero warnings or hydration errors:
 - Core Landing Pages: `/`, `/about`, `/events`, `/team`, `/gallery`, `/contact`
-- Dynamic SSG Event Details: 43 unique event pages prerendered (including `/events/escape-the-math-room`, `/events/birthday-lineup`, `/events/mathematical-imposter`)
-- OpenGraph Dynamic Edge Images: 43 unique event OG cards prerendered under `/events/[id]/opengraph-image`
+- Dynamic SSG Event Details: 46 unique event pages prerendered (including `/events/ramanujan-reimagined`, `/events/number-hunt`, `/events/aptitude-mania`, `/events/escape-the-math-room`)
+- OpenGraph Dynamic Edge Images: 46 unique event OG cards prerendered under `/events/[id]/opengraph-image`
 - Feed & Protocol Manifests: `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/apple-icon.png`, `/icon.png`
 
 ### 3.2 Automated Test Execution Scorecard
@@ -77,7 +77,7 @@ Next.js production build (`next build`) compiled 107 static pages and endpoints 
 
 ### 3.3 Asset & Performance Budget Scorecard
 - **Public Assets (`npm run check:assets`):**
-  - Scanned all 110 assets in `public/` referenced by `lib/data.js`.
+  - Scanned all 113 assets in `public/` referenced by `lib/data.js`.
   - All filenames adhere strictly to lowercase kebab-case naming.
   - Zero missing assets; zero broken file references.
 - **JavaScript Bundle Size (`npm run check:budget`):**

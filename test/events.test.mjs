@@ -96,16 +96,16 @@ describe('time-aware event status transitions', () => {
 });
 
 describe('bundled static events & gallery data integrity', () => {
-  it('ensures all 43 bundled events exist and have valid assets', async () => {
+  it('ensures all 46 bundled events exist and have valid assets', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const { EVENTS } = await import('../lib/data.js');
 
-    assert.equal(EVENTS.length, 43, 'Exactly 43 events must be bundled (all conducted)');
+    assert.equal(EVENTS.length, 46, 'Exactly 46 events must be bundled');
     const upcoming = EVENTS.filter((e) => e.status === 'upcoming');
     const conducted = EVENTS.filter((e) => e.status === 'conducted');
-    assert.equal(upcoming.length, 0, 'Zero upcoming events scheduled');
-    assert.equal(conducted.length, 43, 'Exactly 43 conducted events archived');
+    assert.equal(upcoming.length, 1, '1 upcoming event scheduled (Ramanujan Reimagined)');
+    assert.equal(conducted.length, 45, 'Exactly 45 conducted events archived');
 
     for (const ev of EVENTS) {
       assert.ok(ev.id, 'Event must have an ID');

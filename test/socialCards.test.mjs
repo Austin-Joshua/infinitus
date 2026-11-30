@@ -9,10 +9,10 @@ describe('Dynamic Edge Social Cards (Feature 3B)', () => {
     assert.equal(OG_CONTENT_TYPE, 'image/png', 'OG card content type must be image/png');
   });
 
-  test('getEventOgStaticParams provides parameters for all 43 bundled events', () => {
+  test('getEventOgStaticParams provides parameters for all 46 bundled events', () => {
     const params = getEventOgStaticParams();
     assert.ok(Array.isArray(params), 'Params must be an array');
-    assert.equal(params.length, 43, 'Must provide static params for all 43 events');
+    assert.equal(params.length, 46, 'Must provide static params for all 46 events');
 
     for (const p of params) {
       assert.ok(p.id, `Missing event ID in static params: ${JSON.stringify(p)}`);
