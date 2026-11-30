@@ -188,13 +188,27 @@ export default function HeroMathCanvas({ className = '' }) {
         p.y += dy * adt;
         p.z += dz * adt;
         if (step > 156) {
-          p.history.push({ x: p.x, y: p.y, z: p.z });
+          p.history.push({ x: p.x, y: p.y, z: p.z - 0.655 });
         }
       }
     }
 
     s.fourierTime = 0;
+    // Pre-populate complete Lemniscate of Bernoulli so curve is 100% full on initial load
     s.fourierPath = [];
+    const harmonics = s.dftHarmonics || [];
+    for (let i = 0; i <= 256; i++) {
+      const t = (i / 256) * Math.PI * 2;
+      let px = 0;
+      let py = 0;
+      for (let k = 0; k < harmonics.length; k++) {
+        const h = harmonics[k];
+        const theta = h.freq * t + h.phase;
+        px += h.amp * Math.cos(theta);
+        py += h.amp * Math.sin(theta);
+      }
+      s.fourierPath.push({ rx: px, ry: py });
+    }
   }, []);
 
   // Smooth mode transition with silky cross-dissolve & camera glide
@@ -447,47 +461,31 @@ export default function HeroMathCanvas({ className = '' }) {
             ctx.stroke();
           }
 
-          // Append traced point
-          if (isRunningNow) {
-            s.fourierPath.push({ x: epX, y: epY });
-            if (s.fourierPath.length > 320) s.fourierPath.shift();
-          } else if (prefersReducedMotion && s.fourierPath.length < 200) {
-            s.fourierPath = [];
-            for (let t = 0; t <= Math.PI * 2; t += 0.02) {
-              let px = cx;
-              let py = cy;
-              for (let i = 0; i < harmonics.length; i++) {
-                const h = harmonics[i];
-                const theta = h.freq * t + h.phase;
-                px += h.amp * Math.cos(theta);
-                py += h.amp * Math.sin(theta);
-              }
-              s.fourierPath.push({ x: px, y: py });
-            }
+          // Full Pristine Infinity Lemniscate Curve — Always complete & symmetrical across both loops
+          ctx.beginPath();
+          for (let i = 0; i <= 256; i++) {
+            const t = (i / 256) * Math.PI * 2;
+            const sn = Math.sin(t);
+            const cs = Math.cos(t);
+            const d = 1 + sn * sn;
+            const gx = cx + (110 * cs) / d;
+            const gy = cy + (110 * sn * cs) / d;
+            if (i === 0) ctx.moveTo(gx, gy);
+            else ctx.lineTo(gx, gy);
           }
-
-          // Traced Infinity Lemniscate Curve — Pristine, Crisp & Solid
-          if (s.fourierPath.length > 2) {
-            ctx.beginPath();
-            for (let i = 0; i < s.fourierPath.length; i++) {
-              const pt = s.fourierPath[i];
-              if (i === 0) ctx.moveTo(pt.x, pt.y);
-              else ctx.lineTo(pt.x, pt.y);
-            }
-            ctx.strokeStyle = primaryColor;
-            ctx.lineWidth = 2.4;
-            ctx.lineJoin = 'round';
-            ctx.lineCap = 'round';
-            ctx.shadowColor = primaryColor;
-            ctx.shadowBlur = isDark ? 8 : 2;
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-          }
+          ctx.strokeStyle = primaryColor;
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.shadowColor = primaryColor;
+          ctx.shadowBlur = isDark ? 8 : 2;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
 
           // Tracing pen tip
           ctx.fillStyle = secondaryColor;
           ctx.beginPath();
-          ctx.arc(epX, epY, 3.5, 0, Math.PI * 2);
+          ctx.arc(epX, epY, 3.8, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.restore();
@@ -560,7 +558,7 @@ export default function HeroMathCanvas({ className = '' }) {
           const d = 3.5;
           const e = 0.25;
           const f = 0.1;
-          const scale = Math.min(width, height) * 0.22;
+          const scale = Math.min(width, height) * 0.25;
 
           ctx.save();
           ctx.globalAlpha = aizawaAlpha;
@@ -580,7 +578,7 @@ export default function HeroMathCanvas({ className = '' }) {
               p.y += dy * dt;
               p.z += dz * dt;
 
-              p.history.push({ x: p.x, y: p.y, z: p.z });
+              p.history.push({ x: p.x, y: p.y, z: p.z - 0.655 });
               if (p.history.length > 30) p.history.shift();
             }
           }
@@ -602,7 +600,7 @@ export default function HeroMathCanvas({ className = '' }) {
               ctx.stroke();
             }
 
-            const head = project3D(p.x, p.y, p.z, cx, cy, scale, s.rotX, s.rotY);
+            const head = project3D(p.x, p.y, p.z - 0.655, cx, cy, scale, s.rotX, s.rotY);
             ctx.fillStyle = secondaryColor;
             ctx.beginPath();
             ctx.arc(head.px, head.py, 1.6 * head.scale, 0, Math.PI * 2);
@@ -804,18 +802,23 @@ export default function HeroMathCanvas({ className = '' }) {
           aria-hidden="true"
         />
 
-        {/* Status / Drag Hint */}
+        {/* Status / Drag Hint — Unified position, style, and badge across all modes */}
         {!isRunning ? (
           <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-sunset bg-bg/90 px-2 py-0.5 rounded border border-sunset/30 select-none flex items-center gap-1.5 font-semibold shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-sunset" />
             <span>PAUSED</span>
           </div>
-        ) : mode !== 'fourier' ? (
+        ) : mode === 'fourier' ? (
+          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-muted bg-bg/90 px-2 py-0.5 rounded border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+            <span>Harmonic Epicycles</span>
+          </div>
+        ) : (
           <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-muted bg-bg/90 px-2 py-0.5 rounded border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             <span>Drag to rotate 3D</span>
           </div>
-        ) : null}
+        )}
       </div>
 
       {/* Mathematical Caption & Live Formula Bar (Streamlined, clean editorial presentation) */}
