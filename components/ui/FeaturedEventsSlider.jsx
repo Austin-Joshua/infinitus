@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useReducedMotion } from 'framer-motion';
 import { formatEventDate, eventHref } from '@/lib/format';
 import { COPY } from '@/lib/site';
-import { EventPoster, ExternalArrow } from '@/components/ui/EventCard';
+import { EventPoster } from '@/components/ui/EventCard';
 import { playClick } from '@/lib/soundEffects';
 
 const AUTO_PLAY_INTERVAL = 4000;
@@ -466,8 +466,7 @@ export default function FeaturedEventsSlider({
                   {/* Action Buttons */}
                   <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3">
                     <Link href={eventHref(ev)} prefetch={true} className="btn-primary text-xs sm:text-sm">
-                      {ev.status === 'upcoming' && ev.registrationFormUrl ? 'Register online' : COPY.events.details}{' '}
-                      <span aria-hidden="true" className="nudge">→</span>
+                      {ev.status === 'upcoming' && ev.registrationFormUrl ? 'Register online' : COPY.events.details}
                     </Link>
                     {ev.status === 'upcoming' && !ev.registrationFormUrl && (
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-sunset-orange/30 bg-sunset-orange/10 px-3 py-1.5 text-xs font-mono font-medium text-sunset-orange">
@@ -482,7 +481,7 @@ export default function FeaturedEventsSlider({
                         rel="noreferrer noopener"
                         className="btn-ghost text-xs sm:text-sm"
                       >
-                        {COPY.events.viewPost} <ExternalArrow />
+                        {COPY.events.viewPost}
                       </a>
                     )}
                   </div>

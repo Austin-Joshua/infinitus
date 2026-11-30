@@ -715,7 +715,7 @@ export default function MemberCard({ member, onOpen }) {
                     aria-label={`Full view for ${member.name}`}
                     className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-semibold text-sunset-orange hover:text-accent transition-colors px-2 py-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-md cursor-pointer"
                   >
-                    Full view ↗
+                    Full view
                   </button>
                 </div>
               </div>
@@ -761,7 +761,7 @@ export default function MemberCard({ member, onOpen }) {
                     aria-label={`Full view for ${member.name}`}
                     className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-semibold text-sunset-orange hover:text-accent transition-colors px-2 py-1.5 touch-manipulation focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-md cursor-pointer"
                   >
-                    Full view ↗
+                    Full view
                   </button>
                 </div>
               </div>

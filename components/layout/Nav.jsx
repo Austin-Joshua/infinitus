@@ -284,7 +284,7 @@ export default function Nav() {
                 aria-current={isActive(pathname, CONTACT_LINK.href) ? 'page' : undefined}
                 className="btn-primary hidden !rounded-full !px-4 !py-2 text-xs font-semibold sm:inline-flex"
               >
-                {CONTACT_LINK.navLabel} <span aria-hidden="true" className="nudge">→</span>
+                {CONTACT_LINK.navLabel}
               </Link>
             )}
           </div>

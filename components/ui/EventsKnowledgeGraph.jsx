@@ -803,7 +803,7 @@ export default function EventsKnowledgeGraph({ events, className = '' }) {
                 href={eventHref(activeEvent)}
                 className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap"
               >
-                View Event Page <span aria-hidden="true" className="nudge">→</span>
+                View Event Page
               </Link>
               <button
                 onClick={() => setActiveEvent(null)}

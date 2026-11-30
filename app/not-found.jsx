@@ -25,7 +25,7 @@ export default function NotFound() {
               <span aria-hidden="true">←</span> {COPY.notFound.cta}
             </Link>
             <Link href="/events" className="btn-ghost text-xs sm:text-sm">
-              Explore events <span aria-hidden="true" className="nudge">→</span>
+              Explore events
             </Link>
             <Link href="/contact" className="btn-ghost text-xs sm:text-sm">
               Contact us

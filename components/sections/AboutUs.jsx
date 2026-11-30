@@ -53,7 +53,7 @@ export default function AboutUs() {
                     rel="noreferrer noopener"
                     className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                   >
-                    Listen on Instagram <span aria-hidden="true">↗</span>
+                    Listen on Instagram
                   </a>
                 )}
               </StaggerItem>

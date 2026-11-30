@@ -47,7 +47,7 @@ function ContactActionCard({
               : 'border border-fg/15 bg-fg/5 text-fg hover:bg-fg/10 hover:border-fg/30 w-full sm:w-auto'
           }`}
         >
-          {buttonLabel} <span aria-hidden="true" className="nudge">→</span>
+          {buttonLabel}
         </a>
       </div>
     </div>

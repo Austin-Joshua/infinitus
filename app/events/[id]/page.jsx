@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ExternalArrow, eventHref } from '@/components/ui/EventCard';
+import { eventHref } from '@/components/ui/EventCard';
 import EventHeroPoster from '@/components/ui/EventHeroPoster';
 import GalleryGrid from '@/components/ui/GalleryGrid';
 import JsonLd from '@/components/seo/JsonLd';
@@ -48,7 +48,7 @@ function NeighbourLink({ event, label, align }) {
     >
       <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 bg-fg/[0.04] transition-transform duration-500 ease-out group-hover:scale-y-100" />
       <span className="relative font-mono text-xs uppercase tracking-widest text-muted">
-        {align === 'right' ? `${label} →` : `← ${label}`}
+        {label}
       </span>
       <span className="relative font-heading text-xl text-fg transition-colors group-hover:text-accent sm:text-3xl">{event.title}</span>
       <span className="relative font-mono text-xs text-accent">{formatEventDate(event.eventDate, event.endDate)}</span>
@@ -248,7 +248,7 @@ export default async function EventPage({ params }) {
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   {isUpcoming && hasOnlineForm && (
                     <a href={event.registrationFormUrl} target="_blank" rel="noreferrer noopener" className="btn-primary">
-                      {COPY.events.registerCta} <ExternalArrow />
+                      {COPY.events.registerCta}
                     </a>
                   )}
                   {isUpcoming && !hasOnlineForm && (
@@ -265,11 +265,11 @@ export default async function EventPage({ params }) {
                       rel="noreferrer noopener"
                       className="btn-ghost"
                     >
-                      {COPY.events.viewPost} <ExternalArrow />
+                      {COPY.events.viewPost}
                     </a>
                   )}
                   <Link href="/events" prefetch={true} className="btn-ghost">
-                    <span aria-hidden="true">←</span> {COPY.events.backToEvents}
+                    {COPY.events.backToEvents}
                   </Link>
                 </div>
               </div>

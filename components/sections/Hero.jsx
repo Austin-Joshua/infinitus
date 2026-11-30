@@ -61,12 +61,17 @@ export default function Hero({ stats = [] }) {
           <div className="text-center lg:text-left mx-auto lg:mx-0 max-w-xl lg:max-w-none">
             <motion.h1
               {...rise(0.3)}
-              className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-fg leading-[1.15] heading-balance break-words"
+              className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-fg leading-[1.18] heading-balance break-words"
             >
               <span className="sr-only">
                 INFINITUS, the Mathematics Club of Rajalakshmi Institute of Technology, Chennai:{' '}
               </span>
-              <SplitText text={COPY.hero.tagline} by="word" stagger={0.012} />
+              <span className="block sm:inline">
+                <SplitText text="Where logic" by="word" stagger={0.012} />
+              </span>{' '}
+              <span className="block sm:inline">
+                <SplitText text="meets innovation" by="word" stagger={0.012} delay={0.024} />
+              </span>
             </motion.h1>
             <motion.p {...rise(0.5)} className="lede mt-4 sm:mt-5 max-w-lg mx-auto lg:mx-0 text-sm sm:text-base leading-relaxed">
               {COPY.hero.support}
@@ -79,7 +84,7 @@ export default function Hero({ stats = [] }) {
                 rel={SOCIAL.recruitmentForm ? 'noreferrer noopener' : undefined}
                 className="btn-primary text-xs sm:text-sm"
               >
-                Join the Club <span aria-hidden="true" className="nudge">→</span>
+                Join the Club
               </a>
               {/* Secondary CTA: Official Instagram Handle */}
               <a
@@ -97,7 +102,7 @@ export default function Hero({ stats = [] }) {
                   prefetch={true}
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted hover:text-fg transition-colors py-1"
                 >
-                  Explore events <span aria-hidden="true" className="nudge">→</span>
+                  Explore events
                 </Link>
               </div>
             </motion.div>

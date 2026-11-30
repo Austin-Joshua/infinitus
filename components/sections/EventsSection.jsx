@@ -2,7 +2,7 @@ import { COPY, SOCIAL } from '@/lib/site';
 import { formatEventDate } from '@/lib/format';
 import Reveal from '@/components/ui/Reveal';
 import Link from 'next/link';
-import EventCard, { EventPoster, ExternalArrow, eventHref } from '@/components/ui/EventCard';
+import EventCard, { EventPoster, eventHref } from '@/components/ui/EventCard';
 import EventsBrowser from '@/components/ui/EventsBrowser';
 import FeaturedEventsSlider from '@/components/ui/FeaturedEventsSlider';
 import EventsKnowledgeGraph from '@/components/ui/EventsKnowledgeGraph';
@@ -59,11 +59,11 @@ export function FeaturedEvent({ event }) {
         )}
         <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3">
           <Link href={eventHref(event)} prefetch={true} className="btn-primary text-xs sm:text-sm">
-            {COPY.events.details} <span aria-hidden="true" className="nudge">→</span>
+            {COPY.events.details}
           </Link>
           {event.externalLink && (
             <a href={event.externalLink} target="_blank" rel="noreferrer noopener" className="btn-ghost text-xs sm:text-sm">
-              {COPY.events.viewPost} <ExternalArrow />
+              {COPY.events.viewPost}
             </a>
           )}
         </div>

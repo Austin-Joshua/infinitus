@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import JsonLd from '@/components/seo/JsonLd';
 import Nav from '@/components/layout/Nav';
 import Footer from '@/components/layout/Footer';
+import ScrollToTop from '@/components/ui/ScrollToTop';
 import CommandPalette from '@/components/ui/CommandPalette';
 import PwaManager from '@/components/ui/PwaManager';
 import { Analytics } from '@vercel/analytics/react';
@@ -241,6 +242,7 @@ export default async function RootLayout({ children }) {
           <Nav />
           {children}
           <Footer />
+          <ScrollToTop />
           <CommandPalette />
           <PwaManager />
         </ThemeProvider>

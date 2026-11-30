@@ -6,11 +6,7 @@ import InfinitusLogo from '@/components/brand/InfinitusLogo';
 export { eventHref };
 
 export function ExternalArrow() {
-  return (
-    <span aria-hidden="true" className="nudge nudge-ne">
-      ↗
-    </span>
-  );
+  return null;
 }
 
 export function EventPoster({ event, sizes, priority = false, className = '', fit = 'cover' }) {
@@ -102,7 +98,7 @@ export default function EventCard({ event }) {
             prefetch={true}
             className="font-mono text-[10px] sm:text-[11px] font-medium text-accent flex items-center gap-1 group-hover:text-sunset-orange hover:text-sunset-orange transition-colors"
           >
-            {isUpcoming ? (event.registrationFormUrl ? 'Register online' : 'Offline details') : 'Details'} <span aria-hidden="true" className="nudge">→</span>
+            {isUpcoming ? (event.registrationFormUrl ? 'Register online' : 'Offline details') : 'Details'}
           </Link>
           {event.externalLink ? (
             <a
@@ -112,7 +108,7 @@ export default function EventCard({ event }) {
               className="inline-flex items-center gap-1 text-[11px] font-medium text-fg/70 transition-colors hover:text-accent"
               aria-label={`View external link for ${event.title}`}
             >
-              Post <ExternalArrow />
+              Post
             </a>
           ) : null}
         </div>

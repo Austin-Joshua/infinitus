@@ -51,7 +51,7 @@ export default function GlobalError({ error, reset }) {
               }}
               className="px-5 py-2.5 border border-[#FF7A1A]/40 rounded-xl text-xs sm:text-sm font-semibold hover:bg-black/5 transition"
             >
-              Return to Home →
+              Return to Home
             </a>
           </div>
         </div>

@@ -54,7 +54,7 @@ const MODES = [
     tag: 'Chaos Theory',
     formula: 'dx/dt = σ(y - x) · dy/dt = x(ρ - z) - y · dz/dt = xy - βz',
     desc: '3D strange attractor illustrating deterministic chaos & butterfly manifolds',
-    canonicalRot: { rotX: 0.35, rotY: -0.65 },
+    canonicalRot: { rotX: 0.25, rotY: 0.55 },
   },
   {
     id: 'aizawa',
@@ -116,36 +116,41 @@ export default function HeroMathCanvas({ className = '' }) {
       s.dftHarmonics = computeLemniscateDFT(256, 110);
     }
 
-    // 1. Reset Lorenz 3D Swarm (85 particles with stratified micro-offsets)
-    s.lorenzParticles = [];
-    for (let i = 0; i < 85; i++) {
-      const offset = (i - 42) * 0.002;
-      s.lorenzParticles.push({
-        x: 0.1 + offset,
-        y: offset,
-        z: 20 + offset,
-        history: [],
-      });
-    }
-
-    // Pre-warm Lorenz so chaotic butterfly wings are fully formed on first paint
+    // 1. Reset Lorenz 3D Swarm (70 particles evenly distributed across dual butterfly wings)
     const dt = 0.008;
     const sigma = 10;
     const rho = 28;
     const beta = 8 / 3;
-    const centerZ = 25;
-    for (let step = 0; step < 260; step++) {
-      for (let p of s.lorenzParticles) {
-        const dx = sigma * (p.y - p.x);
-        const dy = p.x * (rho - p.z) - p.y;
-        const dz = p.x * p.y - beta * p.z;
-        p.x += dx * dt;
-        p.y += dy * dt;
-        p.z += dz * dt;
-        if (step > 218) {
-          p.history.push({ x: p.x, y: p.y, z: p.z - centerZ });
-        }
+    let lx = 0.1, ly = 0, lz = 20;
+    for (let i = 0; i < 1000; i++) {
+      const dx = sigma * (ly - lx);
+      const dy = lx * (rho - lz) - ly;
+      const dz = lx * ly - beta * lz;
+      lx += dx * dt; ly += dy * dt; lz += dz * dt;
+    }
+
+    s.lorenzParticles = [];
+    for (let p = 0; p < 70; p++) {
+      const history = [];
+      for (let sStep = 0; sStep < 38; sStep++) {
+        const dx = sigma * (ly - lx);
+        const dy = lx * (rho - lz) - ly;
+        const dz = lx * ly - beta * lz;
+        lx += dx * dt; ly += dy * dt; lz += dz * dt;
+        history.push({ x: lx, y: lz - 25, z: ly });
       }
+      for (let sStep = 0; sStep < 25; sStep++) {
+        const dx = sigma * (ly - lx);
+        const dy = lx * (rho - lz) - ly;
+        const dz = lx * ly - beta * lz;
+        lx += dx * dt; ly += dy * dt; lz += dz * dt;
+      }
+      s.lorenzParticles.push({
+        x: lx,
+        y: ly,
+        z: lz,
+        history,
+      });
     }
 
     // 2. Reset Aizawa 3D Torus Vortex Swarm (90 particles)
@@ -299,7 +304,7 @@ export default function HeroMathCanvas({ className = '' }) {
       const y2 = y * cosX - z1 * sinX;
       const z2 = y * sinX + z1 * cosX;
 
-      const distance = 160;
+      const distance = 240;
       const fov = distance / (distance + z2);
       return {
         px: cx + x1 * scale * fov,
@@ -497,8 +502,7 @@ export default function HeroMathCanvas({ className = '' }) {
           const sigma = 10;
           const rho = 28;
           const beta = 8 / 3;
-          const scale = Math.min(width, height) * 0.024;
-          const centerZ = 25;
+          const scale = Math.min(width, height) * 0.021;
 
           ctx.save();
           ctx.globalAlpha = lorenzAlpha;
@@ -512,8 +516,8 @@ export default function HeroMathCanvas({ className = '' }) {
               p.y += dy * dt;
               p.z += dz * dt;
 
-              p.history.push({ x: p.x, y: p.y, z: p.z - centerZ });
-              if (p.history.length > 36) p.history.shift();
+              p.history.push({ x: p.x, y: p.z - 25, z: p.y });
+              if (p.history.length > 38) p.history.shift();
             }
           }
 
@@ -526,18 +530,18 @@ export default function HeroMathCanvas({ className = '' }) {
                 if (i === 0) ctx.moveTo(pr.px, pr.py);
                 else ctx.lineTo(pr.px, pr.py);
               }
-              const alpha = Math.min(1, p.history.length / 36);
+              const alpha = Math.min(1, p.history.length / 38);
               ctx.strokeStyle = isDark
-                ? `rgba(255, 122, 26, ${0.48 * alpha})`
-                : `rgba(27, 51, 80, ${0.48 * alpha})`;
+                ? `rgba(255, 122, 26, ${0.52 * alpha})`
+                : `rgba(27, 51, 80, ${0.52 * alpha})`;
               ctx.lineWidth = 1.35;
               ctx.stroke();
             }
 
-            const head = project3D(p.x, p.y, p.z - centerZ, cx, cy, scale, s.rotX, s.rotY);
+            const head = project3D(p.x, p.z - 25, p.y, cx, cy, scale, s.rotX, s.rotY);
             ctx.fillStyle = secondaryColor;
             ctx.beginPath();
-            ctx.arc(head.px, head.py, 1.8 * head.scale, 0, Math.PI * 2);
+            ctx.arc(head.px, head.py, 2.0 * head.scale, 0, Math.PI * 2);
             ctx.fill();
           }
 

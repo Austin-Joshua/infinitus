@@ -33,11 +33,11 @@ function SectionHead({ eyebrow, heading, href, cta }) {
             rel="noreferrer noopener"
             className="btn-ghost self-start sm:self-auto text-xs sm:text-sm inline-flex items-center gap-1.5"
           >
-            {cta} {!cta.toLowerCase().includes('instagram') && <span aria-hidden="true" className="nudge-ne">↗</span>}
+            {cta}
           </a>
         ) : (
           <Link href={href} prefetch={true} className="btn-ghost self-start sm:self-auto text-xs sm:text-sm">
-            {cta} <span aria-hidden="true" className="nudge">→</span>
+            {cta}
           </Link>
         )
       )}
@@ -80,7 +80,6 @@ export function HomeAbout() {
             <p className="lede max-w-2xl !text-sm sm:!text-base">{about.body}</p>
             <Link href="/about" prefetch={true} className="group inline-flex items-center gap-2 text-sm font-semibold text-accent">
               <span className="border-b border-accent/40 pb-0.5 transition-colors group-hover:border-accent">Read our story</span>
-              <span aria-hidden="true" className="nudge">→</span>
             </Link>
           </Reveal>
         </div>
@@ -160,12 +159,6 @@ export function HomeExplore() {
                       {meta?.icon}
                       <span className="truncate">{meta?.tag}</span>
                     </span>
-                    <span
-                      aria-hidden="true"
-                      className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-fg/5 text-muted transition-all duration-300 group-hover:bg-accent group-hover:text-white shrink-0 text-xs sm:text-sm"
-                    >
-                      →
-                    </span>
                   </div>
 
                   <div className="mt-3 sm:mt-6">
@@ -236,7 +229,7 @@ export function HomeEvents({ events }) {
                       rel="noopener noreferrer"
                       className="btn-primary text-xs sm:text-sm"
                     >
-                      Register Now <span aria-hidden="true" className="nudge-ne">↗</span>
+                      Register Now
                     </a>
                   )}
                   <Link
@@ -244,7 +237,7 @@ export function HomeEvents({ events }) {
                     prefetch={true}
                     className="btn-ghost text-xs sm:text-sm"
                   >
-                    View Details <span aria-hidden="true" className="nudge">→</span>
+                    View Details
                   </Link>
                 </div>
               </div>
@@ -301,7 +294,7 @@ export function HomeEvents({ events }) {
 
                 <div className="mt-3 sm:mt-6">
                   <span className="btn-primary text-[11px] sm:text-xs inline-flex items-center gap-1 shadow-md shadow-sunset-orange/25 group-hover:shadow-lg group-hover:shadow-sunset-orange/40 py-1.5 px-2.5 sm:py-2 sm:px-3.5">
-                    View All <span aria-hidden="true" className="nudge">→</span>
+                    View All
                   </span>
                 </div>
 
@@ -347,7 +340,7 @@ export function HomeTeam({ members }) {
 
         <div className="mt-8 flex justify-center">
           <Link href="/team" className="btn-primary text-xs sm:text-sm">
-            Meet the Full Committee ({members.length} Members) <span aria-hidden="true" className="nudge">→</span>
+            Meet the Full Committee ({members.length} Members)
           </Link>
         </div>
       </div>
@@ -398,7 +391,6 @@ export function HomeGallery({ photos }) {
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2.5 sm:p-3">
                     <span className="text-[11px] font-mono text-white flex items-center gap-1 font-semibold drop-shadow-md">
                       <span>{photo.eventId ? 'View Event' : 'View in Gallery'}</span>
-                      <span aria-hidden="true">→</span>
                     </span>
                   </div>
                 </Link>
