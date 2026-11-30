@@ -291,21 +291,21 @@ export default function Nav() {
         </div>
       </motion.header>
 
-      {/* Persistent Mobile Bottom Navigation Bar (Floating Liquid Glass Dock — Image 5 reference) */}
+      {/* Persistent Mobile Bottom Navigation Bar (Floating Liquid Glass Pill Dock — Curved Edges) */}
       <nav
         aria-label="Mobile Navigation"
         data-mobile-nav="true"
-        className="fixed inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-4 z-40 block md:hidden max-w-lg mx-auto"
+        className="fixed inset-x-3.5 bottom-3 sm:inset-x-6 sm:bottom-4 z-40 block md:hidden max-w-[430px] mx-auto"
         style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        {/* Signature Sunset Orange ambient glow behind liquid dock (Image 5 underglow) */}
+        {/* Signature Sunset Orange ambient glow behind liquid pill dock */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-1 rounded-2xl bg-gradient-to-r from-sunset-orange/20 via-accent/15 to-sunset-orange/20 blur-xl opacity-60 dark:opacity-40 -z-10"
+          className="pointer-events-none absolute -inset-1.5 rounded-full bg-gradient-to-r from-sunset-orange/30 via-accent/20 to-sunset-orange/30 blur-xl opacity-70 dark:opacity-50 -z-10"
         />
 
-        {/* Liquid Glass Capsule Container */}
-        <div className="relative rounded-2xl border border-white/25 dark:border-white/10 bg-card/85 dark:bg-[#0B1522]/90 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.22),0_2px_12px_rgba(255,122,26,0.12),inset_0_1px_1px_rgba(255,255,255,0.3)] p-1.5">
+        {/* Liquid Glass Pill Capsule Container — Smooth curved edges */}
+        <div className="relative rounded-full border border-white/30 dark:border-white/15 bg-card/90 dark:bg-[#0B1522]/92 backdrop-blur-2xl shadow-[0_16px_40px_rgba(0,0,0,0.28),0_2px_14px_rgba(255,122,26,0.18),inset_0_1.5px_2px_rgba(255,255,255,0.4)] px-2 py-1.5">
           <div className="flex items-center justify-between">
             {MOBILE_BOTTOM_NAV.map((item) => {
               const active = isActive(pathname, item.href);
@@ -318,15 +318,15 @@ export default function Nav() {
                   onTouchStart={() => router.prefetch(item.href)}
                   onPointerEnter={() => router.prefetch(item.href)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative flex flex-1 flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition-all duration-200 active:scale-95 min-h-[48px] select-none ${
+                  className={`relative flex flex-1 flex-col items-center justify-center py-1.5 px-0.5 rounded-full transition-all duration-200 active:scale-95 min-h-[48px] select-none ${
                     active ? 'text-sunset-orange' : 'text-muted hover:text-fg'
                   }`}
                 >
-                  {/* Liquid Active Pebble (Geometric corner consistency: 16px container -> 12px pebble) */}
+                  {/* Liquid Active Pebble with smooth continuous curvature */}
                   {active && (
                     <motion.div
                       layoutId="liquid-mobile-active"
-                      className="absolute inset-0 rounded-xl bg-gradient-to-b from-sunset-orange/25 via-sunset-orange/15 to-sunset-orange/5 dark:from-sunset-orange/30 dark:via-sunset-orange/20 dark:to-sunset-orange/10 border border-sunset-orange/40 dark:border-sunset-orange/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_2px_8px_rgba(255,122,26,0.25)]"
+                      className="absolute inset-0.5 rounded-full bg-gradient-to-b from-sunset-orange/30 via-sunset-orange/18 to-sunset-orange/5 dark:from-sunset-orange/35 dark:via-sunset-orange/22 dark:to-sunset-orange/10 border border-sunset-orange/45 dark:border-sunset-orange/35 shadow-[inset_0_1px_2px_rgba(255,255,255,0.5),0_3px_12px_rgba(255,122,26,0.3)]"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}

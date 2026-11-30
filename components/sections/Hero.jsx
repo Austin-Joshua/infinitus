@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { COPY, SOCIAL } from '@/lib/site';
@@ -13,8 +13,16 @@ export default function Hero({ stats = [] }) {
   const ref = useRef(null);
   const [start] = useState(introDelay);
   const [cursorFlux, setCursorFlux] = useState({ x: -1000, y: -1000, active: false });
+  const [isMobile, setIsMobile] = useState(false);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const figureY = useTransform(scrollYProgress, [0, 1], ['0%', '-12%']);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handlePointerMove = (e) => {
     const rect = ref.current?.getBoundingClientRect();
@@ -112,7 +120,7 @@ export default function Hero({ stats = [] }) {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35, ease: EASE.out }}
-            style={{ y: figureY }}
+            style={{ y: isMobile ? 0 : figureY }}
             className="flex items-center justify-center max-w-xl mx-auto lg:max-w-none w-full"
           >
             <HeroMathCanvas className="w-full" />

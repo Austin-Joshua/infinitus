@@ -113,7 +113,7 @@ export default function HeroMathCanvas({ className = '' }) {
   const initSimulation = useCallback(() => {
     const s = stateRef.current;
     if (!s.dftHarmonics) {
-      s.dftHarmonics = computeLemniscateDFT(256, 110);
+      s.dftHarmonics = computeLemniscateDFT(256, 1);
     }
 
     // 1. Reset Lorenz 3D Swarm (28 particles evenly distributed across dual butterfly wings)
@@ -406,6 +406,7 @@ export default function HeroMathCanvas({ className = '' }) {
         if (fourierAlpha > 0.001) {
           const harmonics = s.dftHarmonics || [];
           const speed = prefersReducedMotion ? 0.005 : 0.015;
+          const fourierScale = Math.min(width * 0.35, height * 0.42);
 
           if (isRunningNow) {
             s.fourierTime += speed;
@@ -425,8 +426,8 @@ export default function HeroMathCanvas({ className = '' }) {
             const sn = Math.sin(t);
             const cs = Math.cos(t);
             const d = 1 + sn * sn;
-            const gx = cx + (110 * cs) / d;
-            const gy = cy + (110 * sn * cs) / d;
+            const gx = cx + (fourierScale * cs) / d;
+            const gy = cy + (fourierScale * sn * cs) / d;
             if (i === 0) ctx.moveTo(gx, gy);
             else ctx.lineTo(gx, gy);
           }
@@ -441,15 +442,16 @@ export default function HeroMathCanvas({ className = '' }) {
             const h = harmonics[i];
             const prevX = epX;
             const prevY = epY;
+            const radius = h.amp * fourierScale;
             const theta = h.freq * s.fourierTime + h.phase;
-            epX += h.amp * Math.cos(theta);
-            epY += h.amp * Math.sin(theta);
+            epX += radius * Math.cos(theta);
+            epY += radius * Math.sin(theta);
 
             // Epicycle orbit circle
             ctx.strokeStyle = faintColor;
             ctx.lineWidth = 0.8;
             ctx.beginPath();
-            ctx.arc(prevX, prevY, h.amp, 0, Math.PI * 2);
+            ctx.arc(prevX, prevY, radius, 0, Math.PI * 2);
             ctx.stroke();
 
             // Vector radius arm
@@ -468,8 +470,8 @@ export default function HeroMathCanvas({ className = '' }) {
             const sn = Math.sin(t);
             const cs = Math.cos(t);
             const d = 1 + sn * sn;
-            const gx = cx + (110 * cs) / d;
-            const gy = cy + (110 * sn * cs) / d;
+            const gx = cx + (fourierScale * cs) / d;
+            const gy = cy + (fourierScale * sn * cs) / d;
             if (i === 0) ctx.moveTo(gx, gy);
             else ctx.lineTo(gx, gy);
           }
@@ -785,36 +787,36 @@ export default function HeroMathCanvas({ className = '' }) {
       </div>
 
       {/* Main Interactive Canvas — Clean, crisp, mathematical, watermark-free */}
-      <div className="relative mt-3 w-full h-[260px] sm:h-[290px] md:h-[320px] rounded-xl overflow-hidden bg-bg/50 border border-fg/5">
+      <div className="relative mt-2.5 sm:mt-3 w-full h-[270px] sm:h-[295px] md:h-[320px] rounded-xl overflow-hidden bg-bg/50 border border-fg/5">
         <canvas
           ref={canvasRef}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className={`w-full h-full block touch-none ${
+          className={`w-full h-full block ${
             mode === 'fourier'
-              ? 'cursor-default'
+              ? 'cursor-default touch-auto'
               : isInteracting
-              ? 'cursor-grabbing'
-              : 'cursor-grab'
+              ? 'cursor-grabbing touch-none'
+              : 'cursor-grab touch-none'
           }`}
           aria-hidden="true"
         />
 
-        {/* Status / Drag Hint — Unified position, style, and badge across all modes */}
+        {/* Status / Drag Hint — Unified position, curved pill style across all modes */}
         {!isRunning ? (
-          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-sunset bg-bg/90 px-2 py-0.5 rounded border border-sunset/30 select-none flex items-center gap-1.5 font-semibold shadow-sm z-10">
+          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[10px] font-mono text-sunset bg-bg/90 px-2.5 py-0.5 rounded-full border border-sunset/30 select-none flex items-center gap-1.5 font-semibold shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-sunset" />
             <span>PAUSED</span>
           </div>
         ) : mode === 'fourier' ? (
-          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-muted bg-bg/90 px-2 py-0.5 rounded border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
+          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[10px] font-mono text-muted bg-bg/90 px-2.5 py-0.5 rounded-full border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             <span>Harmonic Epicycles</span>
           </div>
         ) : (
-          <div className="pointer-events-none absolute top-2 right-2 text-[10px] font-mono text-muted bg-bg/90 px-2 py-0.5 rounded border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
+          <div className="pointer-events-none absolute top-2.5 right-2.5 text-[10px] font-mono text-muted bg-bg/90 px-2.5 py-0.5 rounded-full border border-fg/10 select-none flex items-center gap-1.5 shadow-sm z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
             <span>Drag to rotate 3D</span>
           </div>
